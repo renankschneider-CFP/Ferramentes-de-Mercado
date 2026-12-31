@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferramentas de Investimento</title>
+<meta name="claude:search" content="Calculadoras de investimento em português com quatro abas: juros compostos com aportes mensais, comparação de renda fixa entre CDB e LCI, LCA ou LCD já com imposto de renda, otimização fiscal com PGBL e idade da liberdade financeira. A pessoa ajusta os valores e os gráficos e tabelas mudam na hora. Visual escuro com azul petróleo.">
+<style>
+/* ===== Base visual da suíte (igual em todas as ferramentas) ===== */
+:root{--bg:#000;--card:#161616;--field:#1c1c1c;--line:#2b2b2b;--line2:#3d3d3d;--ink:#fff;--ink2:#a6a6a6;--ink3:#8a8a8a;--accent:#35a3ba;--petrol:#0f5566;--gray:#d0d0d0;--err:#ff8a7a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1500px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border-radius:14px;padding:26px 24px}
+.main{display:grid;gap:20px;min-width:0}.main>*{min-width:0}
+h1{font-size:18px;margin:0 0 4px;font-weight:600}
+.cap{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin:0}
+.head{display:flex;justify-content:space-between;align-items:start;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.f{margin-bottom:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+label,.lab{font-weight:500}
+.in{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.in:focus-within{border-color:var(--accent)}
+.in span{color:var(--ink3);white-space:nowrap}
+.in input{flex:1;min-width:0;width:100%;height:44px;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+.bad .in{border-color:var(--err)}
+.msg{color:var(--err);font-size:13px;margin:6px 0 0}
+.help{color:var(--ink2);font-size:13px;margin:6px 0 0}
+input[type=range]{display:block;width:100%;height:24px;margin:4px 0 0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line2) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{background:none;border:0;border-radius:6px;color:var(--ink2);font:inherit;font-size:13px;padding:5px 11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--petrol);color:var(--ink);font-weight:600}
+.seg.full{display:flex}.seg.full button{flex:1;padding:9px}
+.link{background:none;border:0;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.in input:focus-visible{outline:0}
+.hero{font-size:clamp(30px,4.2vw,44px);line-height:1.15;font-weight:700;color:var(--accent);letter-spacing:-.02em;margin:8px 0 4px;overflow-wrap:anywhere}
+.sub{color:var(--ink2);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;border-top:1px solid var(--line);margin:22px 0 0;padding-top:18px}
+.stats dt{color:var(--ink2);font-size:13px}.stats dd{margin:3px 0 0;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.stale{opacity:.35}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.plot{position:relative;height:360px;border-radius:6px}
+.plot svg{display:block;width:100%;height:100%;touch-action:pan-y}
+.plot text{fill:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:8px;left:0;pointer-events:none;background:#242424;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:13px;white-space:nowrap}
+.tip b{display:block;margin-bottom:4px}.tip div{display:flex;justify-content:space-between;gap:18px;color:var(--ink2)}.tip div span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.tw{overflow:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);color:var(--ink2);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.plot text.v{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;font-size:13px;font-weight:600;fill:var(--ink)}.plot text.k{fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.note{color:var(--ink2);font-size:13px;margin:0}
+.dock{display:none}
+.comp{display:none}
+/* Campos compactos */
+.m1 .x-form .f[data-k]{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:4px 14px;align-items:center;margin-bottom:14px}
+.m1 .x-form .f[data-k] .row{display:contents}
+.m1 .x-form .f[data-k] .in{grid-column:2;grid-row:1;padding:0 10px}
+.m1 .x-form .in input{height:38px;text-align:right;font-weight:600}
+.m1 .x-form [type=range]{grid-row:2;grid-column:1/-1;margin:0}
+.m1 .x-form .f[data-k]:has(.seg) [type=range]{grid-column:1}
+.m1 .x-form .f[data-k] .seg{grid-row:2;grid-column:2;display:flex}.m1 .x-form .f[data-k] .seg button{flex:1}
+.m1 .x-form .msg,.m1 .x-form .help{grid-column:1/-1;margin:2px 0 0}
+.m1 .x-form .head{margin-bottom:16px}
+/* Barra de composição */
+.m2 .hasbar .comp{display:block;margin-top:20px}
+.comp .b{display:flex;gap:2px;height:14px}.comp .b i{display:block;min-width:2px;background:var(--gray);border-radius:4px 0 0 4px}.comp .b i+i{background:var(--accent);border-radius:0 4px 4px 0}
+.comp .t{display:flex;justify-content:space-between;gap:16px;margin-top:9px;font-size:13px;color:var(--ink2)}.comp .t div:last-child{text-align:right}
+.comp .t b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.comp .t i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--gray);margin-right:6px}.comp .t div:last-child i{background:var(--accent)}
+.m2 .hasbar .stats div:nth-child(-n+2){display:none}
+.m2 .hasbar .stats{grid-template-columns:1fr 1fr}
+/* Resultado em uma faixa */
+@media(min-width:1101px){
+ .m4 .x-res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 48px;align-items:center}
+ .m4 .x-res>:not(.stats):not(.comp){grid-column:1}
+ .m4 .stats{grid-column:2;grid-row:1/4;border-top:0;border-left:1px solid var(--line);padding:4px 0 4px 32px;margin:0;grid-template-columns:1fr 1fr;gap:14px 20px}
+ .m2.m4 .x-res.hasbar .comp{grid-column:2;grid-row:1/3;margin:0;padding-left:32px;border-left:1px solid var(--line)}
+ .m2.m4 .x-res.hasbar .stats{grid-row:3;display:flex;gap:8px 28px;flex-wrap:wrap;border-left:1px solid var(--line);padding:8px 0 0 32px;align-self:stretch}
+ .m2.m4 .x-res.hasbar .stats div{display:flex;gap:8px;align-items:baseline}.m2.m4 .x-res.hasbar .stats div:nth-child(-n+2){display:none}.m2.m4 .x-res.hasbar .stats dd{margin:0;font-size:15px}
+}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr);padding:12px 12px 84px;gap:12px}.main{gap:12px}.card{padding:20px 16px}
+ .stats{grid-template-columns:1fr 1fr;gap:16px}.plot{height:280px}
+ .seg button{padding:9px 13px}
+ .dock{display:flex;position:fixed;inset:auto 0 0;background:var(--field);border-top:1px solid var(--line2);padding:12px 16px;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+ .dock strong{color:var(--accent);font-size:19px}.dock span{color:var(--ink2);font-size:13px}
+}
+/* ===== Comparar Renda Fixa ===== */
+:root{--c-lci:#35a3ba;--c-cdb:#d0d0d0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin:18px 0 12px}
+#rf-vT{max-height:none}
+.sels{grid-column:1/-1;display:grid;grid-template-columns:5fr 7fr;gap:8px}
+select{width:100%;min-width:0;height:36px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;padding:0 8px}
+.m1 .x-form .f.at{margin-bottom:18px}
+.x-hero small{display:block;font-size:20px;color:var(--ink);letter-spacing:0;margin-bottom:2px}
+.barra{padding:16px 0;border-bottom:1px solid var(--line)}.barra:last-of-type{border-bottom:0}
+.barra .l{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}.barra .l b{font-size:16px}.barra .l span{color:var(--ink2);font-size:13px;font-weight:400;margin-left:8px}
+.barra .t{display:flex;gap:2px;height:18px;margin:10px 0 8px}.barra .t i{display:block;border-radius:0 4px 4px 0}
+.barra .t i:first-child{border-radius:4px 0 0 4px}
+.ir{background:repeating-linear-gradient(135deg,#6b6b6b 0 2px,#262626 2px 6px)}
+.barra p{margin:0;font-size:13px;color:var(--ink2)}.barra p b{color:var(--ink);font-weight:600}
+tr.tot td{font-weight:700;color:var(--ink)}tr.tot td.best{color:var(--accent)}
+#rf-tb td:first-child{color:var(--ink2);white-space:normal;min-width:170px}
+@media(max-width:900px){select{height:44px;font-size:16px}}
+/* ===== PGBL ===== */
+.max{justify-self:start;grid-column:1/-1;background:var(--field);border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:inherit;font-size:13px;padding:8px 12px;margin-top:4px;cursor:pointer}
+.max[aria-pressed=true]{background:var(--petrol);border-color:var(--accent)}
+.aviso{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:0;font-size:14px;color:var(--ink)}
+.aviso+.aviso{margin-top:12px}
+#pg-avisos:empty{display:none}
+#pg-tc td:first-child{color:var(--ink2);white-space:normal;min-width:170px}
+#pg-tc tr.tot td:not(.best){color:var(--ink)}
+#pg-vT table{font-size:13px}#pg-vT th,#pg-vT td{padding:9px 7px}#pg-vT th:first-child,#pg-vT td:first-child{padding-left:0}
+/* ===== Liberdade Financeira ===== */
+#lf-b1,#lf .comp .t div:first-child i{background:var(--accent)}#lf-b2,#lf .comp .t div:last-child i{background:#4a4a4a}
+#lf-tc td.at{color:var(--accent);font-weight:700}
+#lf-tc td:first-child{color:var(--ink2)}
+/* ===== Abas da suíte ===== */
+.abas div{max-width:1500px;margin:0 auto;padding:14px 20px 0;display:flex;gap:22px;overflow-x:auto}
+.abas button{background:none;border:0;color:var(--ink3);font:inherit;font-size:14px;padding:6px 0;cursor:pointer;white-space:nowrap}
+.abas button:hover{color:var(--ink)}
+.abas button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -1px var(--accent)}
+.abas button:focus-visible{outline-offset:-2px}
+.abas+section .app,.abas~section .app{padding-top:14px}
+/* Seletor de tela: só texto */
+.bar .seg{border:0;padding:0;gap:18px}
+.bar .seg button,.bar .seg button[aria-pressed=true]{background:none;border-radius:0;padding:5px 0;font-weight:400}
+.bar .seg button{color:var(--ink3)}.bar .seg button:hover{color:var(--ink)}
+.bar .seg button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -1px var(--accent)}
+#jc-passoSeg{margin-right:20px}
+@media(max-width:900px){.abas div{padding:6px 16px 0}.abas button{padding:11px 0}.bar .seg button,.bar .seg button[aria-pressed=true]{padding:11px 0}}
+</style>
+</head>
+<body class="m1 m2 m3 m4">
+<nav class="abas" aria-label="Ferramentas"><div role="tablist"><button type="button" role="tab" id="aba-jc" aria-controls="jc" data-link="juros-compostos">Juros</button><button type="button" role="tab" id="aba-rf" aria-controls="rf" data-link="renda-fixa">Renda Fixa</button><button type="button" role="tab" id="aba-pg" aria-controls="pg" data-link="pgbl">PGBL</button><button type="button" role="tab" id="aba-lf" aria-controls="lf" data-link="liberdade">Liberdade</button></div></nav>
+<section id="jc" role="tabpanel" aria-labelledby="aba-jc">
+<div class="app">
+ <form class="card x-form" id="jc-form" novalidate>
+  <div class="head"><div><h1>Juros Compostos</h1><p class="cap">Suas premissas</p></div><button type="button" class="link" id="jc-reset">Restaurar</button></div>
+
+  <div class="f" data-k="capital"><div class="row"><label for="jc-capital">Capital inicial</label></div>
+   <div class="in"><span>R$</span><input id="jc-capital" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar capital inicial" min="0" max="1000"><p class="msg" id="jc-m-capital" hidden></p></div>
+
+  <div class="f" data-k="aporte"><div class="row"><label for="jc-aporte">Aporte mensal</label></div>
+   <div class="in"><span>R$</span><input id="jc-aporte" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar aporte mensal" min="0" max="1000"><p class="msg" id="jc-m-aporte" hidden></p></div>
+
+  <div class="f" data-k="taxa"><div class="row"><label for="jc-taxa">Taxa de juros</label>
+    <div class="seg" role="group" aria-label="Unidade da taxa" data-seg="taxaUn"><button type="button" data-v="a">ao ano</button><button type="button" data-v="m">ao mês</button></div></div>
+   <div class="in"><input id="jc-taxa" inputmode="decimal" autocomplete="off"><span id="jc-taxaSuf"></span></div>
+   <input type="range" aria-label="Ajustar taxa de juros" min="0" max="1000"><p class="msg" id="jc-m-taxa" hidden></p></div>
+
+  <div class="f" data-k="prazo"><div class="row"><label for="jc-prazo">Período</label>
+    <div class="seg" role="group" aria-label="Unidade do período" data-seg="prazoUn"><button type="button" data-v="m">meses</button><button type="button" data-v="a">anos</button></div></div>
+   <div class="in"><input id="jc-prazo" inputmode="decimal" autocomplete="off"><span id="jc-prazoSuf"></span></div>
+   <input type="range" aria-label="Ajustar período" min="0" max="1000"><p class="msg" id="jc-m-prazo" hidden></p></div>
+
+  <div class="f"><div class="row"><span class="lab">Mostrar valores</span></div>
+   <div class="seg full" role="group" aria-label="Tipo de rendimento" data-seg="modo"><button type="button" data-v="nominal">Nominais</button><button type="button" data-v="real">Reais (sem inflação)</button></div></div>
+
+  <div class="f" data-k="inflacao" id="jc-fInf"><div class="row"><label for="jc-inflacao">Inflação esperada</label></div>
+   <div class="in"><input id="jc-inflacao" inputmode="decimal" autocomplete="off"><span>% a.a.</span></div>
+   <input type="range" aria-label="Ajustar inflação esperada" min="0" max="1000"><p class="msg" id="jc-m-inflacao" hidden></p>
+   <p class="help">Resultados em dinheiro de hoje. O aporte é corrigido pela inflação ao longo do tempo.</p></div>
+ </form>
+
+ <div class="main">
+  <section class="card x-res" id="jc-res" aria-label="Resultado calculado">
+   <p class="cap" id="jc-heroCap"></p>
+   <p class="hero x-hero" id="jc-hero"></p>
+   <p class="sub" id="jc-sub"></p>
+   <div class="comp"><div class="b" aria-hidden="true"><i id="jc-bI"></i><i id="jc-bJ"></i></div><div class="t"><div><i></i>Total investido (<span id="jc-pI"></span>)<b id="jc-cI"></b></div><div><i></i>Juros (<span id="jc-pJ"></span>)<b id="jc-cJ"></b></div></div></div>
+   <dl class="stats">
+    <div><dt>Juros acumulados</dt><dd id="jc-sJ"></dd></div>
+    <div><dt>Total investido</dt><dd id="jc-sI"></dd></div>
+    <div><dt id="jc-sTl"></dt><dd id="jc-sT"></dd></div>
+    <div><dt>Período</dt><dd id="jc-sP"></dd></div>
+   </dl>
+  </section>
+  <section class="card" id="jc-evo" aria-label="Evolução patrimonial">
+   <div class="bar"><h2 class="cap">Evolução patrimonial</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Detalhe da tabela" data-seg="passo" id="jc-passoSeg"><button type="button" data-v="12">Por ano</button><button type="button" data-v="1">Por mês</button></div>
+    <div class="seg" role="group" aria-label="Visualização" data-seg="vista"><button type="button" data-v="g">Gráfico</button><button type="button" data-v="t">Tabela</button></div></div></div>
+   <div id="jc-vG"><div class="legend"><span><i style="background:var(--accent)"></i>Patrimônio</span><span><i style="background:var(--gray)"></i>Total investido</span></div>
+    <div class="plot" id="jc-plot" tabindex="0" role="group" aria-label="Gráfico da evolução. Use as setas para percorrer os meses."><svg id="jc-svg" aria-hidden="true"></svg><div class="tip" id="jc-tip" aria-live="polite" hidden></div></div><p class="note" id="jc-k3" hidden></p></div>
+   <div id="jc-vT" class="tw" tabindex="0" aria-label="Tabela da evolução"><table><thead><tr><th scope="col">Período</th><th scope="col">Aportes</th><th scope="col">Juros</th><th scope="col">Total investido</th><th scope="col">Patrimônio</th></tr></thead><tbody id="jc-tb"></tbody></table></div>
+  </section>
+  <p class="note">Aportes no fim de cada mês, com taxa constante convertida para a equivalente mensal. Não desconta IR nem taxas. Simulação ilustrativa, não é recomendação de investimento.</p>
+ </div>
+</div>
+<div class="dock"><span>Patrimônio final</span><strong id="jc-dock"></strong></div>
+
+</section>
+<section id="rf" role="tabpanel" aria-labelledby="aba-rf" hidden>
+<div class="app">
+ <form class="card x-form" id="rf-form" novalidate>
+  <div class="head"><div><h1>Comparar Renda Fixa</h1><p class="cap">Suas premissas</p></div><button type="button" class="link" id="rf-reset">Restaurar</button></div>
+  <div class="f" data-k="valor"><div class="row"><label for="rf-valor">Valor investido</label></div>
+   <div class="in"><span>R$</span><input id="rf-valor" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar valor investido" min="0" max="1000"><p class="msg" id="rf-m-valor" hidden></p></div>
+  <div class="f" data-k="prazo"><div class="row"><label for="rf-prazo">Prazo</label><div class="seg" role="group" aria-label="Unidade do prazo" data-seg="prazoUn"><button type="button" data-v="m">meses</button><button type="button" data-v="a">anos</button></div></div>
+   <div class="in"><input id="rf-prazo" inputmode="decimal" autocomplete="off"><span id="rf-prazoSuf">meses</span></div>
+   <input type="range" aria-label="Ajustar prazo" min="0" max="1000"><p class="msg" id="rf-m-prazo" hidden></p></div>
+  <div class="f" data-k="cdi"><div class="row"><label for="rf-cdi">CDI</label></div>
+   <div class="in"><input id="rf-cdi" inputmode="decimal" autocomplete="off"><span id="rf-cdiSuf">% a.a.</span></div>
+   <input type="range" aria-label="Ajustar cdi" min="0" max="1000"><p class="msg" id="rf-m-cdi" hidden></p></div>
+  <div class="f" data-k="ipca"><div class="row"><label for="rf-ipca">Inflação (IPCA)</label></div>
+   <div class="in"><input id="rf-ipca" inputmode="decimal" autocomplete="off"><span id="rf-ipcaSuf">% a.a.</span></div>
+   <input type="range" aria-label="Ajustar inflação (ipca)" min="0" max="1000"><p class="msg" id="rf-m-ipca" hidden></p></div>
+  <p class="cap sec">Taxas dos ativos</p>
+  <div class="f at" data-k="lci"><div class="row"><label for="rf-lci"><i class="dot" style="background:var(--c-lci)"></i>LCI · LCA · LCD</label></div>
+   <div class="in"><input id="rf-lci" inputmode="text" autocomplete="off" placeholder="sem taxa"><span id="rf-lciSuf"></span></div>
+   <input type="range" aria-label="Ajustar taxa de LCI · LCA · LCD" min="0" max="1000">
+   <div class="sels"><select id="rf-lciIx" aria-label="Indexador de LCI · LCA · LCD"><option value="p">% do CDI</option><option value="c">CDI +</option><option value="f">Prefixado</option><option value="i">IPCA +</option></select><select id="rf-lciIr" aria-label="Imposto de LCI · LCA · LCD"><option value="5">IR de 5% (LCI, LCA)</option><option value="0">Isenta (LCD, até 2026)</option></select></div>
+   <p class="msg" id="rf-m-lci" hidden></p><p class="help" id="rf-h-lci" hidden></p></div>
+  <div class="f at" data-k="cdb"><div class="row"><label for="rf-cdb"><i class="dot" style="background:var(--c-cdb)"></i>CDB</label></div>
+   <div class="in"><input id="rf-cdb" inputmode="text" autocomplete="off" placeholder="sem taxa"><span id="rf-cdbSuf"></span></div>
+   <input type="range" aria-label="Ajustar taxa de CDB" min="0" max="1000">
+   <div class="sels"><select id="rf-cdbIx" aria-label="Indexador de CDB"><option value="p">% do CDI</option><option value="c">CDI +</option><option value="f">Prefixado</option><option value="i">IPCA +</option></select><select id="rf-cdbIr" aria-label="Imposto de CDB"><option value="r">IR regressivo</option></select></div>
+   <p class="msg" id="rf-m-cdb" hidden></p><p class="help" id="rf-h-cdb" hidden></p></div>
+  <p class="help">LCD é isenta. LCI e LCA emitidas e pagas até 31/12/2026 também.</p>
+ </form>
+
+ <div class="main">
+  <section class="card x-res" id="rf-res" aria-label="Resultado calculado">
+   <p class="cap" id="rf-heroCap"></p><p class="hero x-hero" id="rf-hero"></p><p class="sub" id="rf-sub"></p>
+   <dl class="stats"><div><dt>Rendimento líquido</dt><dd id="rf-s1"></dd></div><div><dt>IR descontado no vencimento</dt><dd id="rf-s2"></dd></div><div><dt>Rentabilidade líquida</dt><dd id="rf-s3"></dd></div><div><dt>Ganho acima da inflação</dt><dd id="rf-s4"></dd></div></dl>
+  </section>
+  <section class="card" id="rf-evo" aria-label="Comparação">
+   <div class="bar"><h2 class="cap" id="rf-evoT"></h2><div class="seg" role="group" aria-label="Visualização" data-seg="vista"><button type="button" data-v="b">Comparação</button><button type="button" data-v="g">Por prazo</button><button type="button" data-v="t">Conta completa</button></div></div>
+   <div id="rf-vB"></div>
+   <div id="rf-vG"><p class="sub" style="margin-bottom:12px;font-size:13px">Rentabilidade líquida ao ano se o título vencer em cada prazo, com as mesmas taxas.</p><div class="legend" id="rf-leg"></div>
+    <div class="plot" id="rf-plot" tabindex="0" role="group" aria-label="Rentabilidade líquida por prazo. Use as setas para percorrer os meses."><svg id="rf-svg" aria-hidden="true"></svg><div class="tip" id="rf-tip" aria-live="polite" hidden></div></div></div>
+   <div id="rf-vT" class="tw" tabindex="0" aria-label="Conta completa"><table><thead id="rf-th"></thead><tbody id="rf-tb"></tbody></table></div>
+  </section>
+  <p class="note">O dinheiro rende pela taxa bruta cheia até o vencimento, e o IR incide uma única vez, sobre o rendimento, no resgate. Capitalização em 252 dias úteis por ano, com CDI e IPCA constantes. Não considera cupons, taxas de custódia, IOF (só existe em resgates antes de 30 dias), venda antecipada nem o risco de cada emissor.</p>
+  <p class="note">Regras de pessoa física para 2027: tabela regressiva da Lei 11.033/2004 e IR de 5% para LCI e LCA emitidas a partir de 1º/1/2027 (Lei 15.588/2026); LCD isenta (Lei 14.937/2024). Valores iniciais: CDI de dezembro de 2026 e IPCA de 2027 no Boletim Focus de 28/12/2026. As taxas dos ativos são só exemplos. Simulação ilustrativa, não é recomendação de investimento.</p>
+ </div>
+</div>
+<div class="dock"><span id="rf-dockL"></span><strong id="rf-dock"></strong></div>
+</section>
+<section id="pg" role="tabpanel" aria-labelledby="aba-pg" hidden>
+<div class="app">
+ <form class="card x-form" id="pg-form" novalidate>
+  <div class="head"><div><h1>Otimização Fiscal com PGBL</h1><p class="cap">Suas premissas</p></div><button type="button" class="link" id="pg-reset">Restaurar</button></div>
+  <div class="f" data-k="renda"><div class="row"><label for="pg-renda">Renda bruta anual</label></div>
+   <div class="in"><span>R$</span><input id="pg-renda" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar renda bruta anual" min="0" max="1000"><p class="msg" id="pg-m-renda" hidden></p><p class="help">Só rendas tributáveis no ajuste anual: salário, pró-labore, aluguéis. Sem 13º, dividendos e PLR.</p></div>
+  <div class="f" data-k="ded"><div class="row"><label for="pg-ded">Outras deduções</label></div>
+   <div class="in"><span>R$</span><input id="pg-ded" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar outras deduções" min="0" max="1000"><p class="msg" id="pg-m-ded" hidden></p><p class="help">Total do ano com INSS, dependentes, saúde e educação.</p></div>
+  <div class="f" data-k="contrib"><div class="row"><label for="pg-contrib">Contribuição anual</label></div>
+   <div class="in"><span>R$</span><input id="pg-contrib" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar contribuição anual" min="0" max="1000"><p class="msg" id="pg-m-contrib" hidden></p><button type="button" class="max" id="pg-max"></button></div>
+  <p class="cap sec">Plano</p>
+  <div class="f" data-k="prazo"><div class="row"><label for="pg-prazo">Prazo</label></div>
+   <div class="in"><input id="pg-prazo" inputmode="decimal" autocomplete="off"><span>anos</span></div>
+   <input type="range" aria-label="Ajustar prazo" min="0" max="1000"><p class="msg" id="pg-m-prazo" hidden></p></div>
+  <div class="f" data-k="rent"><div class="row"><label for="pg-rent">Rentabilidade</label></div>
+   <div class="in"><input id="pg-rent" inputmode="decimal" autocomplete="off"><span>% a.a.</span></div>
+   <input type="range" aria-label="Ajustar rentabilidade" min="0" max="1000"><p class="msg" id="pg-m-rent" hidden></p></div>
+  <div class="f"><div class="row"><span class="lab">Regime de tributação</span></div>
+   <div class="seg full" role="group" aria-label="Regime de tributação" data-seg="regime"><button type="button" data-v="r">Regressivo</button><button type="button" data-v="p">Progressivo</button></div><p class="help" id="pg-hreg"></p></div>
+  <div class="f" data-k="aliq"><div class="row"><label for="pg-aliq">Alíquota no resgate</label></div>
+   <div class="in"><input id="pg-aliq" inputmode="decimal" autocomplete="off"><span>%</span></div>
+   <input type="range" aria-label="Ajustar alíquota no resgate" min="0" max="1000"><p class="msg" id="pg-m-aliq" hidden></p></div>
+  <p class="help"><b style="color:var(--ink)">Como declarar:</b> modelo completo, ficha Pagamentos Efetuados, código 36 (Previdência Complementar).</p>
+ </form>
+ <div class="main">
+  <section class="card x-res" id="pg-res" aria-label="Resultado calculado">
+   <p class="cap">Economia de IR por ano</p><p class="hero x-hero" id="pg-hero"></p><p class="sub" id="pg-sub"></p>
+   <dl class="stats"><div><dt>PGBL + restituições, líquido</dt><dd id="pg-s1"></dd></div><div><dt>Mesmo dinheiro sem PGBL, líquido</dt><dd id="pg-s2"></dd></div><div><dt id="pg-s3l"></dt><dd id="pg-s3"></dd></div><div><dt id="pg-s4l"></dt><dd id="pg-s4"></dd></div></dl>
+  </section>
+  <section class="card" id="pg-avisos" aria-label="Avisos"></section>
+  <section class="card" id="pg-evo" aria-label="Detalhes">
+   <div class="bar"><h2 class="cap" id="pg-evoT"></h2><div class="seg" role="group" aria-label="Visualização" data-seg="vista"><button type="button" data-v="c">Conta do IR</button><button type="button" data-v="g">Gráfico</button><button type="button" data-v="t">Tabela</button></div></div>
+   <div id="pg-vG"><p class="sub" style="margin-bottom:12px;font-size:13px">Valor líquido se você resgatar tudo ao fim de cada ano.</p><div class="legend"><span><i style="background:var(--accent)"></i>PGBL + restituições</span><span><i style="background:var(--gray)"></i>Investimento equivalente</span></div>
+    <div class="plot" id="pg-plot" tabindex="0" role="group" aria-label="Valor líquido por ano de resgate. Use as setas para percorrer os anos."><svg id="pg-svg" aria-hidden="true"></svg><div class="tip" id="pg-tip" aria-live="polite" hidden></div></div><p class="note" id="pg-k3"></p></div>
+   <div id="pg-vT" class="tw" tabindex="0" aria-label="Tabela por ano"><table><thead><tr><th scope="col">Resgate</th><th scope="col">Aportado</th><th scope="col">PGBL bruto</th><th scope="col">IR do PGBL</th><th scope="col">Restituições líquidas</th><th scope="col">PGBL total</th><th scope="col">Equivalente</th><th scope="col">Vantagem</th></tr></thead><tbody id="pg-tb"></tbody></table></div>
+   <div id="pg-vC" class="tw" style="max-height:none" tabindex="0" aria-label="Conta do IR"><table><thead><tr><th scope="col">Passo</th><th scope="col">Completo com PGBL</th><th scope="col">Completo sem PGBL</th><th scope="col">Simplificado</th></tr></thead><tbody id="pg-tc"></tbody></table></div>
+  </section>
+  <p class="note">Contribuição dividida em 12 aportes no fim de cada mês. A restituição entra em maio do ano seguinte e é reinvestida na mesma rentabilidade, fora do PGBL; a que ainda não caiu no resgate entra pelo valor de face. No regressivo, cada aporte paga a alíquota do próprio tempo no plano, sobre o valor total. O investimento equivalente recebe os mesmos aportes e paga IR de 22,5% a 15% sobre o rendimento, só no resgate. Renda e tabela do IR ficam constantes; informe a rentabilidade já sem as taxas do plano.</p>
+  <p class="note">Tabela anual e redução da Receita Federal para o ano-calendário 2026 (Lei 15.270/2025), sem tabela nova publicada para 2027 até 30/12/2026. PGBL: Lei 11.053/2004. A dedução exige contribuir para o INSS ou regime próprio. Não considera o imposto mínimo de quem recebe acima de R$ 600 mil por ano. Simulação ilustrativa, não é recomendação de investimento.</p>
+ </div>
+</div>
+<div class="dock"><span>Economia de IR por ano</span><strong id="pg-dock"></strong></div>
+</section>
+<section id="lf" role="tabpanel" aria-labelledby="aba-lf" hidden>
+<div class="app">
+ <form class="card x-form" id="lf-form" novalidate>
+  <div class="head"><div><h1>Liberdade Financeira</h1><p class="cap">Suas premissas</p></div><button type="button" class="link" id="lf-reset">Restaurar</button></div>
+  <div class="f" data-k="idade"><div class="row"><label for="lf-idade">Idade hoje</label></div>
+   <div class="in"><input id="lf-idade" inputmode="decimal" autocomplete="off"><span>anos</span></div>
+   <input type="range" aria-label="Ajustar idade hoje" min="0" max="1000"><p class="msg" id="lf-m-idade" hidden></p></div>
+  <div class="f" data-k="alvo"><div class="row"><label for="lf-alvo">Idade desejada</label></div>
+   <div class="in"><input id="lf-alvo" inputmode="decimal" autocomplete="off"><span>anos</span></div>
+   <input type="range" aria-label="Ajustar idade desejada" min="0" max="1000"><p class="msg" id="lf-m-alvo" hidden></p></div>
+  <div class="f" data-k="pat"><div class="row"><label for="lf-pat">Patrimônio hoje</label></div>
+   <div class="in"><span>R$</span><input id="lf-pat" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar patrimônio hoje" min="0" max="1000"><p class="msg" id="lf-m-pat" hidden></p></div>
+  <div class="f" data-k="aporte"><div class="row"><label for="lf-aporte">Aporte mensal</label></div>
+   <div class="in"><span>R$</span><input id="lf-aporte" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar aporte mensal" min="0" max="1000"><p class="msg" id="lf-m-aporte" hidden></p></div>
+  <div class="f" data-k="renda"><div class="row"><label for="lf-renda">Renda desejada</label></div>
+   <div class="in"><span>R$</span><input id="lf-renda" inputmode="decimal" autocomplete="off"></div>
+   <input type="range" aria-label="Ajustar renda desejada" min="0" max="1000"><p class="msg" id="lf-m-renda" hidden></p><p class="help">Por mês, em dinheiro de hoje, além de INSS, aluguéis e outras rendas.</p></div>
+  <div class="f"><div class="row"><span class="lab">O que fazer com o patrimônio</span></div>
+   <div class="seg full" role="group" aria-label="O que fazer com o patrimônio" data-seg="modo"><button type="button" data-v="r">Viver da renda</button><button type="button" data-v="c">Consumir</button></div><p class="help" id="lf-hmodo"></p></div>
+  <div class="f" data-k="ate"><div class="row"><label for="lf-ate">Consumir até os</label></div>
+   <div class="in"><input id="lf-ate" inputmode="decimal" autocomplete="off"><span>anos</span></div>
+   <input type="range" aria-label="Ajustar consumir até os" min="0" max="1000"><p class="msg" id="lf-m-ate" hidden></p></div>
+  <p class="cap sec">Mercado</p>
+  <div class="f" data-k="rent"><div class="row"><label for="lf-rent">Rentabilidade</label></div>
+   <div class="in"><input id="lf-rent" inputmode="decimal" autocomplete="off"><span>% a.a.</span></div>
+   <input type="range" aria-label="Ajustar rentabilidade" min="0" max="1000"><p class="msg" id="lf-m-rent" hidden></p></div>
+  <div class="f" data-k="ir"><div class="row"><label for="lf-ir">IR sobre rendimento</label></div>
+   <div class="in"><input id="lf-ir" inputmode="decimal" autocomplete="off"><span>%</span></div>
+   <input type="range" aria-label="Ajustar ir sobre rendimento" min="0" max="1000"><p class="msg" id="lf-m-ir" hidden></p></div>
+  <div class="f" data-k="inf"><div class="row"><label for="lf-inf">Inflação</label></div>
+   <div class="in"><input id="lf-inf" inputmode="decimal" autocomplete="off"><span>% a.a.</span></div>
+   <input type="range" aria-label="Ajustar inflação" min="0" max="1000"><p class="msg" id="lf-m-inf" hidden></p></div>
+ </form>
+ <div class="main">
+  <section class="card x-res" id="lf-res" aria-label="Resultado calculado">
+   <p class="cap" id="lf-cap"></p><p class="hero x-hero" id="lf-hero"></p><p class="sub" id="lf-sub"></p>
+   <div class="comp"><div class="b" aria-hidden="true"><i id="lf-b1"></i><i id="lf-b2"></i></div><div class="t"><div><i></i>Você já tem (<span id="lf-p1"></span>)<b id="lf-v1"></b></div><div><i></i>Falta (<span id="lf-p2"></span>)<b id="lf-v2"></b></div></div></div>
+   <dl class="stats"><div><dt>Patrimônio necessário</dt><dd id="lf-s1"></dd></div><div><dt>Renda que ele já paga</dt><dd id="lf-s2"></dd></div><div><dt id="lf-s3l"></dt><dd id="lf-s3"></dd></div><div><dt>Juro real líquido</dt><dd id="lf-s4"></dd></div></dl>
+  </section>
+  <section class="card" id="lf-evo" aria-label="Detalhes">
+   <div class="bar"><h2 class="cap" id="lf-evoT"></h2><div class="seg" role="group" aria-label="Visualização" data-seg="vista"><button type="button" data-v="g">Gráfico</button><button type="button" data-v="c">Cenários</button><button type="button" data-v="t">Tabela</button></div></div>
+   <div id="lf-vG"><div class="legend"><span><i style="background:var(--accent)"></i>Seu patrimônio</span><span><i style="background:var(--gray)"></i>Patrimônio necessário</span></div>
+    <div class="plot" id="lf-plot" tabindex="0" role="group" aria-label="Patrimônio por idade. Use as setas para percorrer os anos."><svg id="lf-svg" aria-hidden="true"></svg><div class="tip" id="lf-tip" aria-live="polite" hidden></div></div><p class="note" id="lf-k3"></p></div>
+   <div id="lf-vC" class="tw" style="max-height:none" tabindex="0" aria-label="Cenários"><p class="sub" style="margin-bottom:12px;font-size:13px">Idade em que você chega lá, mudando o aporte e a rentabilidade.</p><table><thead id="lf-th"></thead><tbody id="lf-tc"></tbody></table></div>
+   <div id="lf-vT" class="tw" tabindex="0" aria-label="Tabela por idade"><table><thead><tr><th scope="col">Idade</th><th scope="col">Fase</th><th scope="col">Aportes no ano</th><th scope="col">Retiradas no ano</th><th scope="col">Rendimento real</th><th scope="col">Patrimônio</th></tr></thead><tbody id="lf-tb"></tbody></table></div>
+  </section>
+  <p class="note">Todos os valores estão em dinheiro de hoje: aportes e retiradas são corrigidos pela inflação. O IR é cobrado sobre o rendimento todo mês, uma hipótese conservadora, já que na prática ele costuma vir só no resgate. Aportes e retiradas no fim de cada mês, com a mesma rentabilidade antes e depois da liberdade. Em Viver da renda, o patrimônio mantém o poder de compra; em Consumir, ele termina na idade escolhida.</p>
+  <p class="note">Rentabilidade, IR e inflação são premissas suas e ficam constantes. Na vida real, anos ruins logo no início das retiradas reduzem quanto o patrimônio dura. Simulação ilustrativa, não é recomendação de investimento.</p>
+ </div>
+</div>
+<div class="dock"><span id="lf-dockL"></span><strong id="lf-dock"></strong></div>
+</section>
+<script>
+/* Juros Compostos */
+(function(){
+"use strict";
+var ROOT=document.getElementById("jc");
+/* ===== Cálculo ===== */
+function calcular(p){
+  var im=p.taxaUn==="m"?p.taxa/100:Math.pow(1+p.taxa/100,1/12)-1;
+  if(p.modo==="real") im=(1+im)/Math.pow(1+p.inflacao/100,1/12)-1;
+  var n=p.prazoUn==="a"?Math.round(p.prazo*12):Math.round(p.prazo);
+  var s=[{m:0,inv:p.capital,pat:p.capital}],v=p.capital;
+  for(var k=1;k<=n;k++){v=v*(1+im)+p.aporte;s.push({m:k,inv:p.capital+p.aporte*k,pat:v});}
+  var f=s[n];
+  return{serie:s,meses:n,final:f.pat,investido:f.inv,juros:f.pat-f.inv,ea:(Math.pow(1+im,12)-1)*100};
+}
+/* ===== Números em português ===== */
+function ler(t,dinheiro){
+  t=t.replace(/[R$\s%]/g,"");
+  if(t==="") return dinheiro?0:NaN;
+  if(t.indexOf(",")>=0) t=t.replace(/\./g,"").replace(",",".");
+  else if(dinheiro&&/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,"");
+  return /^\d*\.?\d*$/.test(t)&&/\d/.test(t)?parseFloat(t):NaN;
+}
+var nf2=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),nfx=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:4});
+function rs(v){if(Math.abs(v)<.005)v=0;return(v<0?"-":"")+"R$ "+nf2.format(Math.abs(v));}
+function curto(v){var u=v>=1e9?[1e9," bi"]:v>=1e6?[1e6," mi"]:v>=1e3?[1e3," mil"]:[1,""];return"R$ "+new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2}).format(v/u[0])+u[1];}
+function dur(m){var a=Math.floor(m/12),r=m%12,x=[];if(a)x.push(a+(a>1?" anos":" ano"));if(r)x.push(r+(r>1?" meses":" mês"));return x.join(" e ")||"Início";}
+
+/* ===== Estado e campos ===== */
+var PADRAO={capital:10000,aporte:500,taxa:10,taxaUn:"a",prazo:10,prazoUn:"a",modo:"nominal",inflacao:4.5,vista:"g",passo:"12"};
+var S=Object.assign({},PADRAO),R,$=function(i){return document.getElementById("jc-"+i);};
+function lim(k){ // max = aceito ao digitar; sl = fim do controle deslizante; e = curva; st = passo
+  if(k==="capital")return{min:0,max:1e9,sl:1e6,e:3,st:100,msg:"Informe um valor de R$ 0 a R$ 1 bilhão."};
+  if(k==="aporte")return{min:0,max:1e7,sl:5e4,e:3,st:50,msg:"Informe um valor de R$ 0 a R$ 10 milhões."};
+  if(k==="taxa")return S.taxaUn==="a"?{min:0,max:200,sl:30,e:1,st:.1,msg:"Informe uma taxa de 0% a 200% ao ano."}:{min:0,max:9.5873,sl:3,e:1,st:.01,msg:"Informe uma taxa de 0% a 9,58% ao mês."};
+  if(k==="prazo")return S.prazoUn==="a"?{min:1/12,max:60,smin:1,sl:50,e:1,st:1,msg:"Informe um período de 1 mês a 60 anos."}:{min:1,max:720,sl:600,e:1,st:1,msg:"Informe um período de 1 a 720 meses."};
+  return{min:0,max:50,sl:15,e:1,st:.1,msg:"Informe uma inflação de 0% a 50% ao ano."};
+}
+var KS=["capital","aporte","taxa","prazo","inflacao"],erro={};
+function dinh(k){return k==="capital"||k==="aporte";}
+function campo(k){return ROOT.querySelector('[data-k="'+k+'"]');}
+function escrever(k){$(k).value=dinh(k)?nf2.format(S[k]):nfx.format(S[k]);erro[k]=false;}
+function desliza(k){var l=lim(k),r=campo(k).querySelector("[type=range]"),a=l.smin||(k==="prazo"?1:0);
+  var x=Math.pow(Math.min(1,Math.max(0,(S[k]-a)/(l.sl-a))),1/l.e);r.value=Math.round(x*1000);r.style.setProperty("--p",x*100+"%");
+  r.setAttribute("aria-valuetext",$(k).value);}
+KS.forEach(function(k){
+  var r=campo(k).querySelector("[type=range]");
+  $(k).setAttribute("aria-describedby","jc-m-"+k);
+  $(k).addEventListener("input",function(){var v=ler(this.value,dinh(k)),l=lim(k);erro[k]=!(v>=l.min-1e-9&&v<=l.max);if(!erro[k])S[k]=v;pintar();});
+  $(k).addEventListener("focus",function(){this.select();});
+  $(k).addEventListener("blur",function(){if(!erro[k])escrever(k);});
+  r.addEventListener("input",function(){var l=lim(k),a=l.smin||(k==="prazo"?1:0);var v=a+Math.pow(this.value/1000,l.e)*(l.sl-a);S[k]=+(Math.round(v/l.st)*l.st).toFixed(4);escrever(k);pintar(k);this.style.setProperty("--p",this.value/10+"%");});
+  // setas do teclado andam um passo do campo, não 1/1000 da barra
+  r.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();var l=lim(k);S[k]=+Math.min(l.sl,Math.max(l.smin||(k==="prazo"?1:0),S[k]+d*l.st)).toFixed(4);escrever(k);pintar();});
+});
+ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.addEventListener("click",function(e){
+  var b=e.target.closest("button"),s=g.dataset.seg;if(!b||S[s]===b.dataset.v)return;var v=b.dataset.v;
+  // trocar a unidade converte o valor: a simulação continua a mesma
+  if(s==="taxaUn"){var t=S.taxa/100;S.taxaUn=v;S.taxa=Math.min(lim("taxa").max,(v==="m"?Math.pow(1+t,1/12)-1:Math.pow(1+t,12)-1)*100);escrever("taxa");}
+  else if(s==="prazoUn"){S.prazoUn=v;S.prazo=v==="m"?Math.round(S.prazo*12):S.prazo/12;escrever("prazo");}
+  else S[s]=v;
+  pintar();});});
+$("form").addEventListener("submit",function(e){e.preventDefault();});
+$("reset").addEventListener("click",function(){var v=S.vista,p=S.passo;S=Object.assign({},PADRAO,{vista:v,passo:p});KS.forEach(escrever);pintar();});
+
+/* ===== Tela ===== */
+function pintar(pula){
+  ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",S[g.dataset.seg]===b.dataset.v);});});
+  var real=S.modo==="real";$("fInf").hidden=!real;$("passoSeg").hidden=S.vista!=="t";$("vG").hidden=S.vista!=="g";$("vT").hidden=S.vista!=="t";
+  $("taxaSuf").textContent=S.taxaUn==="a"?"% a.a.":"% a.m.";$("prazoSuf").textContent=S.prazoUn==="a"?"anos":"meses";
+  if(!real&&erro.inflacao)escrever("inflacao");
+  var ruim=false;
+  KS.forEach(function(k){campo(k).classList.toggle("bad",!!erro[k]);$(k).setAttribute("aria-invalid",!!erro[k]);var m=$("m-"+k);m.hidden=!erro[k];m.textContent=erro[k]?lim(k).msg:"";ruim=ruim||erro[k];if(k!==pula&&!erro[k])desliza(k);});
+  ["res","evo"].forEach(function(i){$(i).classList.toggle("stale",ruim);});
+  if(ruim){$("dock").textContent="Revise os campos";return;}
+  R=calcular(S);
+  $("heroCap").textContent="Patrimônio final"+(real?" em dinheiro de hoje":"");
+  $("hero").textContent=$("dock").textContent=rs(R.final);
+  $("sub").textContent=R.investido>0?(R.juros>=-.005?"Os juros somam ":"A perda para a inflação é de ")+nf2.format(Math.abs(R.juros/R.investido*100))+"% do que você investiu":"Informe um capital ou um aporte para simular";
+  var pj=R.final>0?R.juros/R.final*100:0,bar=R.final>0&&R.juros>=0;$("res").classList.toggle("hasbar",bar);
+  if(bar){$("bI").style.flex=(100-pj)+" 1 0";$("bJ").style.flex=pj+" 1 0";$("pJ").textContent=Math.round(pj)+"%";$("pI").textContent=(100-Math.round(pj))+"%";$("cI").textContent=rs(R.investido);$("cJ").textContent=rs(R.juros);}
+  $("sJ").textContent=rs(R.juros);$("sI").textContent=rs(R.investido);
+  $("sTl").textContent=real?"Taxa real anual":"Taxa efetiva anual";$("sT").textContent=nf2.format(R.ea)+"%";$("sP").textContent=dur(R.meses);
+  if(S.vista==="g")grafico();else tabela();
+}
+function tabela(){
+  var p=+S.passo,h="",a=R.serie[0];
+  for(var m=0;m<=R.meses;m=m===R.meses?m+1:Math.min(m+p,R.meses)){var x=R.serie[m],ap=x.inv-a.inv,j=x.pat-a.pat-ap;
+    h+="<tr><td>"+(m===0?"Início":p===1?"Mês "+m:m%12?dur(m):"Ano "+m/12)+"</td><td>"+(m?rs(ap):"–")+"</td><td>"+(m?rs(j):"–")+"</td><td>"+rs(x.inv)+"</td><td>"+rs(x.pat)+"</td></tr>";a=x;}
+  $("tb").innerHTML=h;
+}
+var G,sel=null;
+function passoBom(v){var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function grafico(){
+  var W=$("plot").clientWidth,H=$("plot").clientHeight;if(!W)return;
+  var n=R.meses,max=1;R.serie.forEach(function(d){max=Math.max(max,d.pat,d.inv);});
+  var st=passoBom(max/4),top=Math.ceil(max/st-1e-9)*st,L=76,Rr=14,M3=document.body.classList.contains("m3"),T=M3?28:12,B=34;
+  var X=function(m){return L+(W-L-Rr)*m/n;},Y=function(v){return T+(H-T-B)*(1-v/top);};
+  var h='<defs><linearGradient id="jc-g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35a3ba" stop-opacity=".32"/><stop offset="1" stop-color="#35a3ba" stop-opacity=".02"/></linearGradient></defs>';
+  for(var v=0;v<=top+st/2;v+=st)h+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" style="stroke:var(--line)"/><text x="'+(L-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+curto(v)+'</text>';
+  var anos=n>=24,u=anos?12:1,q=n/u,k=Math.max(1,passoBom(q/Math.max(2,Math.floor((W-L)/80))));if(k===2.5)k=3;
+  for(var t=0;t<=q+1e-9;t+=k)h+='<text x="'+X(t*u)+'" y="'+(H-14)+'" text-anchor="'+(t===0?"start":X(t*u)>W-30?"end":"middle")+'">'+(t===0?"Início":t+(anos?(t>1?" anos":" ano"):(t>1?" meses":" mês")))+'</text>';
+  function linha(c){return R.serie.map(function(d,i){return(i?"L":"M")+X(d.m).toFixed(1)+" "+Y(d[c]).toFixed(1);}).join("");}
+  var a=linha("pat");
+  h+='<path d="'+a+"L"+X(n)+" "+Y(0)+"L"+X(0)+" "+Y(0)+'Z" fill="url(#jc-g1)"/><path d="'+linha("inv")+'" fill="none" stroke="var(--gray)" stroke-width="2"/><path d="'+a+'" fill="none" stroke="#35a3ba" stroke-width="2"/><g id="jc-cur"></g>';
+  $("k3").hidden=true;
+  if(M3){
+    var f=R.serie[n],cima=f.pat>=f.inv,xf=W-Rr,k0=0;
+    for(var i=2;i<=n&&S.aporte>0;i++){var jm=R.serie[i].pat-R.serie[i-1].pat-S.aporte,ja=R.serie[i-1].pat-R.serie[i-2].pat-S.aporte;if(jm>=S.aporte&&ja<S.aporte){k0=i;break;}}
+    if(k0){var xk=X(k0),dir=xk+190<W-Rr;
+      h+='<line x1="'+xk+'" x2="'+xk+'" y1="'+Y(R.serie[k0].pat)+'" y2="'+Y(0)+'" style="stroke:var(--ink2)" stroke-dasharray="3 4"/><circle cx="'+xk+'" cy="'+Y(R.serie[k0].pat)+'" r="5" fill="#35a3ba" style="stroke:var(--card)" stroke-width="2"/>';
+      if(W<600){$("k3").hidden=false;$("k3").textContent="Em "+dur(k0)+", os juros do mês passam o aporte.";}
+      else h+='<text class="k" x="'+(dir?xk+8:xk-8)+'" y="'+(Y(0)-26)+'" text-anchor="'+(dir?"start":"end")+'">'+dur(k0)+':</text><text class="k" x="'+(dir?xk+8:xk-8)+'" y="'+(Y(0)-10)+'" text-anchor="'+(dir?"start":"end")+'">juros do mês passam o aporte</text>';}
+    h+='<text class="v" text-anchor="end" x="'+xf+'" y="'+(Y(f.pat)+(cima?-10:20))+'">'+rs(f.pat)+'</text>';
+    if(f.pat!==f.inv)h+='<text class="v" text-anchor="end" x="'+xf+'" y="'+(cima?Math.min(Y(0)-5,Math.max(Y(f.inv),Y(R.serie[Math.max(0,n-Math.ceil(95*n/(W-L-Rr)))].inv))+18):Y(f.inv)-10)+'">'+rs(f.inv)+'</text>';
+  }
+  $("svg").setAttribute("viewBox","0 0 "+W+" "+H);$("svg").innerHTML=h;G={X:X,Y:Y,L:L,Rr:Rr,W:W,T:T,b:H-B};mostrar(null);
+}
+function mostrar(m){
+  sel=m;var tip=$("tip"),c=$("cur");if(m===null){tip.hidden=true;if(c)c.innerHTML="";return;}
+  var d=R.serie[m],x=G.X(m);
+  c.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="'+G.T+'" y2="'+G.b+'" stroke="#8a8a8a"/><circle cx="'+x+'" cy="'+G.Y(d.inv)+'" r="5" fill="var(--gray)" style="stroke:var(--card)" stroke-width="2"/><circle cx="'+x+'" cy="'+G.Y(d.pat)+'" r="5" fill="#35a3ba" style="stroke:var(--card)" stroke-width="2"/>';
+  tip.innerHTML="<b>"+dur(m)+"</b><div><span>Patrimônio</span><span>"+rs(d.pat)+"</span></div><div><span>Total investido</span><span>"+rs(d.inv)+"</span></div><div><span>Juros</span><span>"+rs(d.pat-d.inv)+"</span></div>";
+  tip.hidden=false;var w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(G.W-w,x+14+w>G.W?x-14-w:x+14))+"px";
+}
+var P=$("plot");
+function apontar(e){if(!R||!G)return;var x=e.clientX-P.getBoundingClientRect().left;mostrar(Math.max(0,Math.min(R.meses,Math.round((x-G.L)/(G.W-G.L-G.Rr)*R.meses))));}
+P.addEventListener("pointermove",apontar);P.addEventListener("pointerdown",apontar);
+P.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")mostrar(null);});P.addEventListener("blur",function(){mostrar(null);});
+P.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowLeft:-1,PageUp:12,PageDown:-12}[e.key];if(e.key==="Escape")return mostrar(null);if(!d)return;e.preventDefault();mostrar(Math.max(0,Math.min(R.meses,(sel===null?(d>0?-1:R.meses+1):sel)+d)));});
+KS.forEach(escrever);pintar();
+new ResizeObserver(function(){if(S.vista==="g"&&R)grafico();}).observe(P);
+window.JurosCompostos={calcular:calcular,ler:ler};
+})();
+/* Comparar Renda Fixa */
+(function(){
+"use strict";
+var ROOT=document.getElementById("rf");
+/* ===== Cálculo ===== */
+function anual(ix,x,cdi,ipca){ // taxa bruta efetiva ao ano, em fração
+  if(ix==="p")return Math.pow(1+(Math.pow(1+cdi/100,1/252)-1)*x/100,252)-1; // % aplicado sobre a taxa diária do CDI
+  if(ix==="c")return(1+cdi/100)*(1+x/100)-1;
+  if(ix==="i")return(1+ipca/100)*(1+x/100)-1;
+  return x/100;
+}
+function paraIndice(ix,r,cdi,ipca){ // inverso de anual()
+  if(ix==="p")return cdi>0?(Math.pow(1+r,1/252)-1)/(Math.pow(1+cdi/100,1/252)-1)*100:NaN;
+  if(ix==="c")return((1+r)/(1+cdi/100)-1)*100;
+  if(ix==="i")return((1+r)/(1+ipca/100)-1)*100;
+  return r*100;
+}
+function aliquota(ir,m){ // m em meses; prazo legal em dias corridos
+  if(ir==="0")return 0;if(ir==="5")return .05;
+  var d=Math.round(m*365/12);return d<=180?.225:d<=360?.2:d<=720?.175:.15;
+}
+function cent(v){return Math.round(v*100+1e-7)/100;}
+function ativo(a,valor,m,cdi,ipca){
+  var t=m/12,r=anual(a.ix,a.taxa,cdi,ipca),bruto=cent(valor*Math.pow(1+r,t)),rend=bruto-valor,al=aliquota(a.ir,m),imp=cent(Math.max(0,rend)*al),liq=cent(bruto-imp),la=Math.pow(liq/valor,1/t)-1;
+  return{k:a.k,ix:a.ix,ir:a.ir,taxa:a.taxa,anual:r,bruto:bruto,rend:rend,aliq:al,imposto:imp,liquido:liq,ganho:liq-valor,liqPeriodo:liq/valor-1,liqAno:la,real:(1+la)/(1+ipca/100)-1};
+}
+function comparar(p){
+  var L=p.ativos.map(function(a){return ativo(a,p.valor,p.meses,p.cdi,p.ipca);}).sort(function(a,b){return b.liquido-a.liquido;});
+  L.forEach(function(x){ // taxa bruta que igualaria o líquido do melhor
+    var g=L[0].ganho,b=g>0?g/(1-x.aliq):g;x.empate=paraIndice(x.ix,Math.pow(1+b/p.valor,12/p.meses)-1,p.cdi,p.ipca);});
+  return L;
+}
+/* ===== Números em português ===== */
+function ler(t,dinheiro){
+  t=t.replace(/[R$\s%+]/g,"").replace(/[−–]/g,"-");
+  if(t.indexOf(",")>=0)t=t.replace(/\./g,"").replace(",",".");
+  else if(dinheiro&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
+  return/^-?\d*\.?\d*$/.test(t)&&/\d/.test(t)?parseFloat(t):NaN;
+}
+var nf2=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),nfx=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2}),nf1=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1});
+function rs(v){if(Math.abs(v)<.005)v=0;return(v<0?"-":"")+"R$ "+nf2.format(Math.abs(v));}
+function pc(v){v*=100;if(Math.abs(v)<.005)v=0;return nf2.format(v)+"%";}
+function dur(m){var a=Math.floor(m/12),r=m%12,x=[];if(a)x.push(a+(a>1?" anos":" ano"));if(r)x.push(r+(r>1?" meses":" mês"));return x.join(" e ");}
+function txt(ix,x){if(isNaN(x))return"–";var s=x<0&&x<=-.005?" - ":" + ",v=nf2.format(Math.abs(x))+"%";return ix==="p"?nfx.format(x)+"% do CDI":ix==="c"?"CDI"+s+v:ix==="i"?"IPCA"+s+v:nf2.format(x)+"% a.a.";}
+
+/* ===== Estado e campos ===== */
+var NOME={lci:"LCI · LCA · LCD",cdb:"CDB"},COR={lci:"#35a3ba",cdb:"#d0d0d0"},AT=["lci","cdb"],KS=["valor","prazo","cdi","ipca"].concat(AT);
+var PADRAO={valor:10000,prazo:24,prazoUn:"m",cdi:13.65,ipca:5.38,lci:90,lciIx:"p",lciIr:"5",cdb:105,cdbIx:"p",cdbIr:"r",vista:"b"};
+var S=Object.assign({},PADRAO),L,M,erro={},$=function(i){return document.getElementById("rf-"+i);};
+function ehAt(k){return AT.indexOf(k)>=0;}
+function lim(k){
+  if(k==="valor")return{min:1,max:1e9,lo:1000,sl:1e6,e:3,st:1000,msg:"Informe um valor de R$ 1 a R$ 1 bilhão."};
+  if(k==="prazo")return S.prazoUn==="a"?{min:1/12,max:40,lo:1,sl:10,e:1,st:1,msg:"Informe um prazo de 1 mês a 40 anos."}:{min:1,max:480,lo:1,sl:120,e:1,st:1,msg:"Informe um prazo de 1 a 480 meses."};
+  if(k==="cdi")return{min:0,max:100,lo:0,sl:20,e:1,st:.05,msg:"Informe um CDI de 0% a 100% ao ano."};
+  if(k==="ipca")return{min:0,max:50,lo:0,sl:15,e:1,st:.05,msg:"Informe uma inflação de 0% a 50% ao ano."};
+  var i=S[k+"Ix"];
+  if(i==="p")return{min:0,max:500,lo:70,sl:140,e:1,st:.5,msg:"Informe de 0% a 500% do CDI."};
+  if(i==="f")return{min:0,max:200,lo:5,sl:20,e:1,st:.05,msg:"Informe uma taxa de 0% a 200% ao ano."};
+  return{min:-50,max:100,lo:i==="c"?-2:0,sl:i==="c"?6:12,e:1,st:.05,msg:"Informe um adicional de -50% a 100% ao ano."};
+}
+function campo(k){return ROOT.querySelector('[data-k="'+k+'"]');}
+function escrever(k){$(k).value=S[k]===null?"":k==="valor"||(ehAt(k)&&S[k+"Ix"]!=="p")?nf2.format(S[k]):nfx.format(S[k]);erro[k]=false;}
+function desliza(k){var l=lim(k),r=campo(k).querySelector("[type=range]"),v=S[k]===null?l.lo:S[k],x=Math.pow(Math.min(1,Math.max(0,(v-l.lo)/(l.sl-l.lo))),1/l.e);r.value=Math.round(x*1000);r.style.setProperty("--p",x*100+"%");r.setAttribute("aria-valuetext",$(k).value||"sem taxa");}
+KS.forEach(function(k){
+  var r=campo(k).querySelector("[type=range]");$(k).setAttribute("aria-describedby","rf-m-"+k);
+  $(k).addEventListener("input",function(){if(ehAt(k)&&this.value.trim()===""){S[k]=null;erro[k]=false;return pintar();}var v=ler(this.value,k==="valor"),l=lim(k);erro[k]=!(v>=l.min-1e-9&&v<=l.max);if(!erro[k])S[k]=v;pintar();});
+  $(k).addEventListener("focus",function(){this.select();});
+  $(k).addEventListener("blur",function(){if(!erro[k])escrever(k);});
+  r.addEventListener("input",function(){var l=lim(k),v=l.lo+Math.pow(this.value/1000,l.e)*(l.sl-l.lo);S[k]=+(Math.round(v/l.st)*l.st).toFixed(4);escrever(k);pintar(k);this.style.setProperty("--p",this.value/10+"%");});
+  r.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();var l=lim(k);S[k]=+Math.min(l.sl,Math.max(l.lo,(S[k]===null?l.lo:S[k])+d*l.st)).toFixed(4);escrever(k);pintar();});
+});
+AT.forEach(function(k){
+  // trocar o indexador converte a taxa para a equivalente, então o resultado não muda
+  $(k+"Ix").addEventListener("change",function(){var de=S[k+"Ix"],a=S[k];S[k+"Ix"]=this.value;if(a!==null){var v=paraIndice(this.value,anual(de,a,S.cdi,S.ipca),S.cdi,S.ipca),l=lim(k);S[k]=v>=l.min&&v<=l.max?v:null;}escrever(k);pintar();});
+  $(k+"Ir").addEventListener("change",function(){S[k+"Ir"]=this.value;pintar();});
+});
+ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.addEventListener("click",function(e){
+  var b=e.target.closest("button"),s=g.dataset.seg;if(!b||S[s]===b.dataset.v)return;var v=b.dataset.v;
+  if(s==="prazoUn"){S.prazoUn=v;S.prazo=v==="m"?Math.round(S.prazo*12):S.prazo/12;escrever("prazo");}else S[s]=v;pintar();});});
+$("form").addEventListener("submit",function(e){e.preventDefault();});
+$("reset").addEventListener("click",function(){S=Object.assign({},PADRAO,{vista:S.vista});KS.forEach(escrever);pintar();});
+
+/* ===== Tela ===== */
+function lista(){return AT.filter(function(k){return S[k]!==null;}).map(function(k){return{k:k,taxa:S[k],ix:S[k+"Ix"],ir:S[k+"Ir"]};});}
+function pintar(pula){
+  ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",S[g.dataset.seg]===b.dataset.v);});});
+  AT.forEach(function(k){$(k+"Ix").value=S[k+"Ix"];$(k+"Ir").value=S[k+"Ir"];$(k+"Suf").textContent=S[k+"Ix"]==="p"?"% CDI":"% a.a.";});
+  $("prazoSuf").textContent=S.prazoUn==="a"?"anos":"meses";
+  $("vB").hidden=S.vista!=="b";$("vG").hidden=S.vista!=="g";$("vT").hidden=S.vista!=="t";
+  $("evoT").textContent={b:"Quanto cada um rende",g:"Rentabilidade por prazo",t:"Do valor investido ao líquido"}[S.vista];
+  var ruim=false;KS.forEach(function(k){campo(k).classList.toggle("bad",!!erro[k]);$(k).setAttribute("aria-invalid",!!erro[k]);var m=$("m-"+k);m.hidden=!erro[k];m.textContent=erro[k]?lim(k).msg:"";ruim=ruim||erro[k];if(k!==pula&&!erro[k])desliza(k);});
+  M=Math.max(1,S.prazoUn==="a"?Math.round(S.prazo*12):Math.round(S.prazo));
+  var h=$("h-lci"),av="";if(S.lci!==null&&!erro.prazo){if(S.lciIx==="i"&&M<36)av="Atrelada ao IPCA, a LCI exige ao menos 36 meses e a LCA, 12.";else if(M<6)av="LCI e LCA exigem ao menos 6 meses, e a LCD, 12.";else if(M<12)av="A LCD exige ao menos 12 meses.";}h.textContent=av;h.hidden=!av;
+  var A=lista(),vazio=!A.length;["res","evo"].forEach(function(i){$(i).classList.toggle("stale",ruim||vazio);});
+  if(ruim||vazio){$("dockL").textContent="";$("dock").textContent=ruim?"Revise os campos":"Informe uma taxa";
+    if(vazio){L=null;$("heroCap").textContent="Resultado";$("hero").textContent="Informe uma taxa";$("sub").textContent="";["s1","s2","s3","s4"].forEach(function(i){$(i).textContent="–";});["vB","th","tb","svg","leg"].forEach(function(i){$(i).innerHTML="";});}return;}
+  L=comparar({valor:S.valor,meses:M,cdi:S.cdi,ipca:S.ipca,ativos:A});
+  var w=L[0],d=L[1]?w.liquido-L[1].liquido:0,emp=L[1]&&d<.005;
+  $("heroCap").textContent=L.length>1?(emp?"Empate no valor líquido":"Maior valor líquido em "+dur(M)):"Valor líquido em "+dur(M);
+  $("hero").innerHTML="<small>"+(emp?NOME[w.k]+" e "+NOME[L[1].k]:NOME[w.k])+"</small>"+rs(w.liquido);
+  $("sub").textContent=L.length<2?"Informe a outra taxa para comparar":emp?"Os dois entregam o mesmo valor depois do IR":rs(d)+" à frente de "+NOME[L[1].k]+", já com o IR descontado";
+  $("dockL").textContent=NOME[w.k];$("dock").textContent=rs(w.liquido);
+  $("s1").textContent=rs(w.ganho);$("s2").textContent=w.aliq?rs(w.imposto):"Isento";$("s3").textContent=pc(w.liqAno)+" a.a.";$("s4").textContent=pc(w.real)+" a.a.";
+  if(S.vista==="b")barras();else if(S.vista==="g")grafico();else conta();
+}
+function ali(x){return x.ir==="0"?"isento de IR":"IR de "+nf1.format(x.aliq*100)+"%";}
+function barras(){
+  var mx=Math.max.apply(null,L.map(function(x){return x.rend;}));
+  $("vB").innerHTML='<div class="legend"><span><i style="background:linear-gradient(90deg,#35a3ba 50%,#d0d0d0 50%);width:21px"></i>Rendimento líquido</span><span><i class="ir" style="height:10px"></i>IR descontado</span></div>'+L.map(function(x,i){
+    var a=mx>0?Math.max(0,x.ganho)/mx*100:0,b=mx>0?x.imposto/mx*100:0;
+    return'<div class="barra"><div class="l"><b>'+NOME[x.k]+"<span>"+txt(x.ix,x.taxa)+", "+ali(x)+"</span></b><b>"+rs(x.liquido)+'</b></div><div class="t" aria-hidden="true"><i style="width:'+a+"%;background:"+COR[x.k]+'"></i>'+(b?'<i class="ir" style="width:'+b+'%"></i>':"")+"</div><p>Rende <b>"+rs(x.ganho)+"</b> líquidos"+(x.imposto?" depois de "+rs(x.imposto)+" de IR":"")+", ou "+pc(x.liqAno)+" ao ano."+(i&&L[0].liquido-x.liquido>=.005?" Para empatar com o primeiro, teria de pagar <b>"+txt(x.ix,x.empate)+"</b>.":"")+"</p></div>";}).join("");
+}
+function conta(){
+  var A=AT.map(function(k){return L.filter(function(x){return x.k===k;})[0];}).filter(Boolean);
+  $("th").innerHTML='<tr><th scope="col">Passo</th>'+A.map(function(x){return'<th scope="col">'+NOME[x.k]+"</th>";}).join("")+"</tr>";
+  $("tb").innerHTML=[["Taxa contratada",function(x){return txt(x.ix,x.taxa);}],["Taxa bruta ao ano",function(x){return pc(x.anual);}],["Valor investido",function(){return rs(S.valor);}],["+ Rendimento bruto até o vencimento",function(x){return rs(x.rend);}],["= Valor bruto",function(x){return rs(x.bruto);}],["Alíquota de IR sobre o rendimento",function(x){return x.ir==="0"?"Isento":nf1.format(x.aliq*100)+"%";}],["− IR no vencimento",function(x){return rs(x.imposto);}],["= Valor líquido",function(x){return rs(x.liquido);},"tot"],["Rentabilidade líquida no período",function(x){return pc(x.liqPeriodo);}],["Rentabilidade líquida ao ano",function(x){return pc(x.liqAno);}],["Ganho ao ano acima da inflação",function(x){return pc(x.real);}],["Taxa para empatar com o melhor",function(x){return L[0].liquido-x.liquido<.005?"É o melhor":txt(x.ix,x.empate);}]].map(function(r){
+    return'<tr class="'+(r[2]||"")+'"><td>'+r[0]+"</td>"+A.map(function(x){return"<td"+(r[2]&&L[0].liquido-x.liquido<.005?' class="best"':"")+">"+r[1](x)+"</td>";}).join("")+"</tr>";}).join("");
+}
+var G,sel=null,CU;
+function passoBom(v){var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function grafico(){
+  var P=$("plot"),W=P.clientWidth,H=P.clientHeight;if(!W||!L)return;
+  var n=Math.max(36,M),lo=1e9,hi=-1e9;
+  CU=AT.filter(function(k){return L.some(function(x){return x.k===k;});}).map(function(k){var a=lista().filter(function(x){return x.k===k;})[0],v=[];for(var m=1;m<=n;m++){var y=ativo(a,1e8,m,S.cdi,S.ipca).liqAno*100;v.push(y);lo=Math.min(lo,y);hi=Math.max(hi,y);}return{k:k,v:v};});
+  $("leg").innerHTML=CU.map(function(c){return'<span><i style="background:'+COR[c.k]+'"></i>'+NOME[c.k]+"</span>";}).join("");
+  var st=passoBom(Math.max(.4,hi-lo)/4);lo=Math.floor(lo/st-.2)*st;hi=Math.ceil(hi/st+.2)*st;
+  var Lf=58,Rr=14,T=26,B=34,X=function(m){return Lf+(W-Lf-Rr)*(m-1)/(n-1);},Y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo));},h="";
+  for(var i=0;i<=Math.round((hi-lo)/st);i++){var v=lo+i*st;h+='<line x1="'+Lf+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2b2b2b"/><text x="'+(Lf-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+nfx.format(Math.abs(v)<1e-9?0:v)+"%</text>";}
+  var k=n<=48?(W<600?12:6):12*Math.ceil(n/12/Math.max(2,Math.floor((W-Lf)/80)));
+  for(var m=k;m<=n;m+=k)h+='<text x="'+X(m)+'" y="'+(H-14)+'" text-anchor="'+(X(m)>W-34?"end":"middle")+'">'+(m%12?m+" meses":m/12+(m>12?" anos":" ano"))+"</text>";
+  var xm=X(M),an=xm>W-90?"end":xm<Lf+60?"start":"middle";h+='<line x1="'+xm+'" x2="'+xm+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#8a8a8a" stroke-dasharray="3 4"/><text class="k" x="'+xm+'" y="15" text-anchor="'+an+'">Seu prazo: '+dur(M)+"</text>";
+  CU.forEach(function(c){h+='<path d="'+c.v.map(function(v,i){return(i?"L":"M")+X(i+1).toFixed(1)+" "+Y(v).toFixed(1);}).join("")+'" fill="none" stroke="'+COR[c.k]+'" stroke-width="2"/>';});
+  $("svg").setAttribute("viewBox","0 0 "+W+" "+H);$("svg").innerHTML=h+'<g id="rf-cur"></g>';G={X:X,Y:Y,L:Lf,R:Rr,W:W,T:T,b:H-B,n:n};mostrar(null);
+}
+function mostrar(m){
+  sel=m;var tip=$("tip"),c=$("cur");if(m===null||!c){tip.hidden=true;if(c)c.innerHTML="";return;}
+  var x=G.X(m);c.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="'+G.T+'" y2="'+G.b+'" stroke="#8a8a8a"/>'+CU.map(function(k){return'<circle cx="'+x+'" cy="'+G.Y(k.v[m-1])+'" r="5" fill="'+COR[k.k]+'" stroke="#161616" stroke-width="2"/>';}).join("");
+  tip.innerHTML="<b>"+dur(m)+"</b>"+CU.slice().sort(function(a,b){return b.v[m-1]-a.v[m-1];}).map(function(k){return'<div><span><i class="dot" style="background:'+COR[k.k]+'"></i>'+NOME[k.k]+"</span><span>"+nf2.format(k.v[m-1])+"% a.a.</span></div>";}).join("");
+  tip.hidden=false;var w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(G.W-w,x+14+w>G.W?x-14-w:x+14))+"px";
+}
+var P=$("plot");
+function apontar(e){if(!L||!G)return;var x=e.clientX-P.getBoundingClientRect().left;mostrar(Math.max(1,Math.min(G.n,1+Math.round((x-G.L)/(G.W-G.L-G.R)*(G.n-1)))));}
+P.addEventListener("pointermove",apontar);P.addEventListener("pointerdown",apontar);
+P.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")mostrar(null);});P.addEventListener("blur",function(){mostrar(null);});
+P.addEventListener("keydown",function(e){if(!L||!G)return;var d={ArrowRight:1,ArrowLeft:-1,PageUp:12,PageDown:-12}[e.key];if(e.key==="Escape")return mostrar(null);if(!d)return;e.preventDefault();mostrar(Math.max(1,Math.min(G.n,(sel===null?M:sel)+d)));});
+KS.forEach(escrever);pintar();
+new ResizeObserver(function(){if(S.vista==="g"&&L)grafico();}).observe(P);
+window.RendaFixa={comparar:comparar,anual:anual,paraIndice:paraIndice,aliquota:aliquota,ler:ler};
+})();
+/* Otimização Fiscal com PGBL */
+(function(){
+"use strict";
+var ROOT=document.getElementById("pg"),$=function(i){return document.getElementById("pg-"+i);};
+/* ===== Cálculo ===== */
+var FAIXAS=[[55976.16,.275,10904.66],[45012.60,.225,8105.85],[33919.80,.15,4729.91],[29145.60,.075,2185.92]],SIMPLES=17640;
+function cent(v){return Math.round(v*100+1e-7)/100;}
+function tabela(b){for(var i=0;i<4;i++)if(b>FAIXAS[i][0])return{al:FAIXAS[i][1],pd:FAIXAS[i][2],v:cent(b*FAIXAS[i][1]-FAIXAS[i][2])};return{al:0,pd:0,v:0};}
+function irAnual(renda,ded){ // ded = total de deduções do modelo
+  var b=cent(Math.max(0,renda-ded)),t=tabela(b),red=renda<=60000?2694.15:renda<=88200?8429.73-.095575*renda:0;
+  red=cent(Math.min(t.v,Math.max(0,red)));return{ded:ded,base:b,al:t.al,pd:t.pd,bruto:t.v,red:red,imposto:cent(t.v-red)};
+}
+function fiscal(renda,ded,contrib){
+  var lim=cent(renda*.12),d=Math.min(contrib,lim),com=irAnual(renda,ded+d),sem=irAnual(renda,ded),sim=irAnual(renda,Math.min(SIMPLES,cent(renda*.2)));
+  var antes=Math.min(sem.imposto,sim.imposto),depois=Math.min(com.imposto,sim.imposto);
+  return{limite:lim,dedutivel:d,excesso:cent(contrib-d),com:com,sem:sem,sim:sim,antes:antes,depois:depois,economia:cent(antes-depois),semPgblSimples:sim.imposto<sem.imposto,comPgblSimples:sim.imposto<=com.imposto};
+}
+function alPrev(m){return m<=24?.35:m<=48?.3:m<=72?.25:m<=96?.2:m<=120?.15:.1;} // idade do aporte, em meses
+function alRF(m){var d=Math.round(m*365/12);return d<=180?.225:d<=360?.2:d<=720?.175:.15;}
+function resgate(ano,p,econ){ // tudo resgatado ao fim do ano informado
+  var i=Math.pow(1+p.rent/100,1/12)-1,n=ano*12,a=p.contrib/12,o={ano:ano,aportado:p.contrib*ano,bruto:0,ir:0,equiv:0,rest:0};
+  for(var k=1;k<=n;k++){var id=n-k,g=a*Math.pow(1+i,id);o.bruto+=g;o.ir+=g*(p.regime==="r"?alPrev(id):p.aliq/100);o.equiv+=g-(g-a)*alRF(id);}
+  for(var y=1;y<=ano;y++){var q=n-(12*y+5);if(q<=0)o.rest+=econ;else{var h=econ*Math.pow(1+i,q);o.rest+=h-(h-econ)*alRF(q);}}
+  o.bruto=cent(o.bruto);o.ir=cent(o.ir);o.equiv=cent(o.equiv);o.rest=cent(o.rest);o.total=cent(o.bruto-o.ir+o.rest);o.vant=cent(o.total-o.equiv);return o;
+}
+/* ===== Números em português ===== */
+function ler(t,dinheiro){t=t.replace(/[R$\s%]/g,"");if(t==="")return dinheiro?0:NaN;if(t.indexOf(",")>=0)t=t.replace(/\./g,"").replace(",",".");else if(dinheiro&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");return/^\d*\.?\d*$/.test(t)&&/\d/.test(t)?parseFloat(t):NaN;}
+var nf2=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),nfx=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+function rs(v){if(Math.abs(v)<.005)v=0;return(v<0?"-":"")+"R$ "+nf2.format(Math.abs(v));}
+function curto(v){var u=v>=1e9?[1e9," bi"]:v>=1e6?[1e6," mi"]:v>=1e3?[1e3," mil"]:[1,""];return"R$ "+nfx.format(v/u[0])+u[1];}
+function anos(n){return n+(n>1?" anos":" ano");}
+/* ===== Estado e campos ===== */
+var KS=["renda","ded","contrib","prazo","rent","aliq"],PADRAO={renda:120000,ded:20000,contrib:14400,max:true,prazo:20,rent:10,regime:"r",aliq:27.5,vista:"c"},S=Object.assign({},PADRAO),L=null,F,erro={};
+function lim(k){return{
+  renda:{min:0,max:1e8,lo:0,sl:1e6,e:2,st:1000,msg:"Informe uma renda de R$ 0 a R$ 100 milhões."},
+  ded:{min:0,max:1e8,lo:0,sl:1e5,e:2,st:500,msg:"Informe um valor de R$ 0 a R$ 100 milhões."},
+  contrib:{min:0,max:1e8,lo:0,sl:Math.max(12000,S.renda*.2),e:1,st:100,msg:"Informe um valor de R$ 0 a R$ 100 milhões."},
+  prazo:{min:1,max:50,lo:1,sl:40,e:1,st:1,int:1,msg:"Informe de 1 a 50 anos inteiros."},
+  rent:{min:0,max:100,lo:0,sl:20,e:1,st:.1,msg:"Informe uma taxa de 0% a 100% ao ano."},
+  aliq:{min:0,max:27.5,lo:0,sl:27.5,e:1,st:.5,msg:"Informe uma alíquota de 0% a 27,5%."}}[k];}
+function din(k){return k==="renda"||k==="ded"||k==="contrib";}
+function campo(k){return ROOT.querySelector('[data-k="'+k+'"]');}
+function escrever(k){$(k).value=din(k)?nf2.format(S[k]):nfx.format(S[k]);erro[k]=false;}
+function desliza(k){var l=lim(k),r=campo(k).querySelector("[type=range]"),x=Math.pow(Math.min(1,Math.max(0,(S[k]-l.lo)/(l.sl-l.lo))),1/l.e);r.value=Math.round(x*1000);r.style.setProperty("--p",x*100+"%");r.setAttribute("aria-valuetext",$(k).value);}
+function mudou(k){if(k==="contrib")S.max=false;if(S.max){S.contrib=cent(S.renda*.12);escrever("contrib");}}
+KS.forEach(function(k){
+  var r=campo(k).querySelector("[type=range]");$(k).setAttribute("aria-describedby","pg-m-"+k);
+  $(k).addEventListener("input",function(){var v=ler(this.value,din(k)),l=lim(k);erro[k]=!(v>=l.min&&v<=l.max&&(!l.int||v%1===0));if(!erro[k]){S[k]=v;mudou(k);}pintar();});
+  $(k).addEventListener("focus",function(){this.select();});
+  $(k).addEventListener("blur",function(){if(!erro[k])escrever(k);});
+  r.addEventListener("input",function(){var l=lim(k),v=l.lo+Math.pow(this.value/1000,l.e)*(l.sl-l.lo);S[k]=+(Math.round(v/l.st)*l.st).toFixed(2);escrever(k);mudou(k);pintar(k);this.style.setProperty("--p",this.value/10+"%");});
+  r.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();var l=lim(k);S[k]=+Math.min(l.sl,Math.max(l.lo,S[k]+d*l.st)).toFixed(2);escrever(k);mudou(k);pintar();});
+});
+$("max").addEventListener("click",function(){S.max=true;mudou();pintar();});
+ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.addEventListener("click",function(e){var b=e.target.closest("button"),s=g.dataset.seg;if(!b||S[s]===b.dataset.v)return;S[s]=b.dataset.v;pintar();});});
+$("form").addEventListener("submit",function(e){e.preventDefault();});
+$("reset").addEventListener("click",function(){S=Object.assign({},PADRAO,{vista:S.vista});KS.forEach(escrever);pintar();});
+/* ===== Tela ===== */
+function pintar(pula){
+  ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",S[g.dataset.seg]===b.dataset.v);});});
+  var pr=S.regime==="p";campo("aliq").hidden=!pr;if(!pr&&erro.aliq)escrever("aliq");
+  $("hreg").textContent=pr?"Resgate alto de uma vez tende a 27,5%. Em renda mensal, a alíquota efetiva costuma ser menor.":"De 35% (até 2 anos) a 10% (acima de 10 anos), contados para cada aporte.";
+  $("vG").hidden=S.vista!=="g";$("vT").hidden=S.vista!=="t";$("vC").hidden=S.vista!=="c";$("evoT").textContent={g:"PGBL e investimento equivalente",t:"Ano a ano",c:"Imposto de renda no ano"}[S.vista];
+  $("max").textContent="Usar o máximo dedutível ("+rs(cent(S.renda*.12))+")";$("max").setAttribute("aria-pressed",S.max);
+  var ruim=false;KS.forEach(function(k){campo(k).classList.toggle("bad",!!erro[k]);$(k).setAttribute("aria-invalid",!!erro[k]);var m=$("m-"+k);m.hidden=!erro[k];m.textContent=erro[k]?lim(k).msg:"";ruim=ruim||erro[k];if(k!==pula&&!erro[k])desliza(k);});
+  ["res","evo","avisos"].forEach(function(i){$(i).classList.toggle("stale",ruim);});if(ruim){$("dock").textContent="Revise os campos";return;}
+  F=fiscal(S.renda,S.ded,S.contrib);L=[];for(var y=1;y<=S.prazo;y++)L.push(resgate(y,S,F.economia));
+  var U=L[L.length-1],e=F.economia;
+  $("hero").textContent=$("dock").textContent=rs(e);
+  $("sub").textContent=e>0?"O IR do ano cai de "+rs(F.antes)+" para "+rs(F.depois):"O IR do ano continua em "+rs(F.antes);
+  $("s1").textContent=rs(U.total);$("s2").textContent=rs(U.equiv);$("s3l").textContent=(U.vant<0?"Perda":"Vantagem")+" do PGBL em "+anos(S.prazo);$("s3").textContent=rs(Math.abs(U.vant));$("s4l").textContent="IR devolvido em "+anos(S.prazo);$("s4").textContent=rs(e*S.prazo);
+  var av=[];
+  if(S.contrib>0&&e===0)av.push(F.antes===0?"Você já não paga IR no ajuste anual, então o PGBL não gera economia e ainda é tributado no resgate.":"Mesmo com o PGBL, o modelo simplificado paga menos IR. Sem usar o modelo completo, não há dedução.");
+  else if(S.contrib>0&&F.semPgblSimples)av.push("Sem o PGBL, o modelo simplificado já seria o melhor para você. Por isso a economia real é de "+rs(e)+", e não de "+rs(cent(F.sem.imposto-F.com.imposto))+".");
+  if(F.excesso>0)av.push(rs(F.excesso)+" por ano passam do limite de 12% e não são deduzidos, mas também pagam IR no resgate. Para essa parte, o VGBL costuma ser mais adequado.");
+  if(e>0&&U.vant<0)av.push("Neste prazo, o IR do resgate é maior que o ganho com a dedução.");
+  $("avisos").innerHTML=av.map(function(t){return'<p class="aviso">'+t+"</p>";}).join("");
+  if(S.vista==="g")grafico();else if(S.vista==="t")porAno();else conta();
+}
+function porAno(){$("tb").innerHTML=L.map(function(o){return"<tr><td>Ano "+o.ano+"</td>"+[o.aportado,o.bruto,o.ir,o.rest,o.total,o.equiv,o.vant].map(function(v){return"<td>"+rs(v)+"</td>";}).join("")+"</tr>";}).join("");}
+function conta(){
+  var C=[F.com,F.sem,F.sim],mn=Math.min(F.com.imposto,F.sem.imposto,F.sim.imposto),pc=function(v){return v?nfx.format(v*100)+"%":"Isento";};
+  $("tc").innerHTML=[["Renda bruta tributável",function(){return rs(S.renda);}],["− Outras deduções",function(x){return x===F.sim?"–":rs(S.ded);}],["− PGBL dedutível (até 12% da renda)",function(x){return x===F.com?rs(F.dedutivel):"–";}],["− Desconto simplificado (20%, até R$ 17.640)",function(x){return x===F.sim?rs(x.ded):"–";}],["= Base de cálculo",function(x){return rs(x.base);}],["Alíquota da faixa",function(x){return pc(x.al);}],["Parcela a deduzir",function(x){return rs(x.pd);}],["IR pela tabela",function(x){return rs(x.bruto);}],["− Redução para renda até R$ 88.200",function(x){return rs(x.red);}],["= IR do ano",function(x){return rs(x.imposto);},1]].map(function(r){return"<tr"+(r[2]?' class="tot"':"")+"><td>"+r[0]+"</td>"+C.map(function(x){return"<td"+(r[2]&&x.imposto===mn?' class="best"':"")+">"+r[1](x)+"</td>";}).join("")+"</tr>";}).join("");
+}
+var G,sel=null;
+function passoBom(v){var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function grafico(){
+  var P=$("plot"),W=P.clientWidth,H=P.clientHeight;if(!W||!L)return;
+  var D=[{ano:0,total:0,equiv:0}].concat(L),n=S.prazo,U=D[n],max=1;D.forEach(function(d){max=Math.max(max,d.total,d.equiv);});
+  var st=passoBom(max/4),top=Math.ceil(max/st-1e-9)*st,Lf=76,Rr=14,T=28,B=34,X=function(a){return Lf+(W-Lf-Rr)*a/n;},Y=function(v){return T+(H-T-B)*(1-v/top);};
+  var h='<defs><linearGradient id="pg-g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35a3ba" stop-opacity=".32"/><stop offset="1" stop-color="#35a3ba" stop-opacity=".02"/></linearGradient></defs>';
+  for(var v=0;v<=top+st/2;v+=st)h+='<line x1="'+Lf+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2b2b2b"/><text x="'+(Lf-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+curto(v)+"</text>";
+  var k=Math.max(1,Math.ceil(passoBom(n/Math.max(2,Math.floor((W-Lf)/80)))));for(var t=0;t<=n;t+=k)h+='<text x="'+X(t)+'" y="'+(H-14)+'" text-anchor="'+(t===0?"start":X(t)>W-34?"end":"middle")+'">'+(t?anos(t):"Início")+"</text>";
+  function linha(c){return D.map(function(d,i){return(i?"L":"M")+X(d.ano).toFixed(1)+" "+Y(d[c]).toFixed(1);}).join("");}
+  var a=linha("total");h+='<path d="'+a+"L"+X(n)+" "+Y(0)+"L"+X(0)+" "+Y(0)+'Z" fill="url(#pg-g1)"/><path d="'+linha("equiv")+'" fill="none" stroke="#d0d0d0" stroke-width="2"/><path d="'+a+'" fill="none" stroke="#35a3ba" stroke-width="2"/>';
+  // primeiro ano a partir do qual o PGBL fica à frente até o fim
+  var q=0;for(var j=n;j>=1&&D[j].vant>0;j--)q=j;
+  if(q>1)h+='<line x1="'+X(q)+'" x2="'+X(q)+'" y1="'+Y(D[q].total)+'" y2="'+Y(0)+'" stroke="#a6a6a6" stroke-dasharray="3 4"/><circle cx="'+X(q)+'" cy="'+Y(D[q].total)+'" r="5" fill="#35a3ba" stroke="#161616" stroke-width="2"/>';
+  $("k3").textContent=S.contrib===0?"":!q?"Até "+anos(n)+", o PGBL não passa o investimento equivalente.":q===1?"O PGBL fica à frente em qualquer ano de resgate.":"A partir do ano "+q+", resgatar o PGBL rende mais que o investimento equivalente.";
+  if(max>1){var alto=U.total>=U.equiv?["total","equiv"]:["equiv","total"],ye=Math.min(Y(0)-5,Math.max(Y(U[alto[1]]),Y(D[Math.max(0,n-Math.ceil(100*n/(W-Lf-Rr)))][alto[1]]))+18);h+='<text class="v" text-anchor="end" x="'+(W-Rr)+'" y="'+(Y(U[alto[0]])-10)+'">'+rs(U[alto[0]])+'</text><text class="v" text-anchor="end" x="'+(W-Rr)+'" y="'+ye+'">'+rs(U[alto[1]])+"</text>";}
+  $("svg").setAttribute("viewBox","0 0 "+W+" "+H);$("svg").innerHTML=h+'<g id="pg-cur"></g>';G={X:X,Y:Y,L:Lf,R:Rr,W:W,T:T,b:H-B};mostrar(null);
+}
+function mostrar(a){
+  sel=a;var tip=$("tip"),c=$("cur");if(a===null||!c){tip.hidden=true;if(c)c.innerHTML="";return;}
+  var d=L[a-1],x=G.X(a);c.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="'+G.T+'" y2="'+G.b+'" stroke="#8a8a8a"/><circle cx="'+x+'" cy="'+G.Y(d.equiv)+'" r="5" fill="#d0d0d0" stroke="#161616" stroke-width="2"/><circle cx="'+x+'" cy="'+G.Y(d.total)+'" r="5" fill="#35a3ba" stroke="#161616" stroke-width="2"/>';
+  tip.innerHTML="<b>Resgate após "+anos(a)+"</b>"+[["PGBL + restituições",d.total],["Equivalente",d.equiv],[d.vant<0?"Perda":"Vantagem",Math.abs(d.vant)]].map(function(r){return"<div><span>"+r[0]+"</span><span>"+rs(r[1])+"</span></div>";}).join("");
+  tip.hidden=false;var w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(G.W-w,x+14+w>G.W?x-14-w:x+14))+"px";
+}
+var P=$("plot");
+function apontar(e){if(!L||!G)return;var x=e.clientX-P.getBoundingClientRect().left;mostrar(Math.max(1,Math.min(L.length,Math.round((x-G.L)/(G.W-G.L-G.R)*L.length))));}
+P.addEventListener("pointermove",apontar);P.addEventListener("pointerdown",apontar);P.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")mostrar(null);});P.addEventListener("blur",function(){mostrar(null);});
+P.addEventListener("keydown",function(e){if(!L||!G)return;var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==="Escape")return mostrar(null);if(!d)return;e.preventDefault();mostrar(Math.max(1,Math.min(L.length,(sel===null?(d>0?0:L.length+1):sel)+d)));});
+KS.forEach(escrever);pintar();
+new ResizeObserver(function(){if(S.vista==="g"&&L)grafico();}).observe(P);
+window.PGBL={fiscal:fiscal,resgate:resgate};
+})();
+/* Liberdade Financeira */
+(function(){
+"use strict";
+var ROOT=document.getElementById("lf"),$=function(i){return document.getElementById("lf-"+i);};
+/* ===== Cálculo (tudo em dinheiro de hoje) ===== */
+function jurosReal(p){var i=Math.pow(1+p.rent/100,1/12)-1;return(1+i*(1-p.ir/100))/Math.pow(1+p.inf/100,1/12)-1;} // ao mês
+function necessario(p,j,m){ // patrimônio que sustenta a renda a partir do mês m
+  if(p.modo==="r")return p.renda===0?0:j>1e-12?p.renda/j:Infinity;
+  var n=Math.max(0,Math.round((p.ate-p.idade)*12)-m);return Math.abs(j)<1e-12?p.renda*n:p.renda*(1-Math.pow(1+j,-n))/j;
+}
+function acumulado(p,j,m){var f=Math.pow(1+j,m);return p.pat*f+p.aporte*(Math.abs(j)<1e-12?m:(f-1)/j);}
+function simular(p){
+  var j=jurosReal(p),fim=Math.round(((p.modo==="c"?p.ate:100)-p.idade)*12),mes=-1;
+  for(var m=0;m<fim||m===0;m++)if(acumulado(p,j,m)>=necessario(p,j,m)-.005){mes=m;break;}
+  var t=Math.round((p.alvo-p.idade)*12),f=Math.pow(1+j,t),nec=necessario(p,j,t),ap=nec===Infinity?Infinity:Math.max(0,(nec-p.pat*f)/(Math.abs(j)<1e-12?t:(f-1)/j));
+  return{j:j,ano:Math.pow(1+j,12)-1,mes:mes,necessario:necessario(p,j,mes<0?t:mes),aporteAlvo:ap,fim:fim};
+}
+function trajetoria(p,r){ // saldo mês a mês, passando para retiradas depois da liberdade
+  var s=[p.pat],v=p.pat;for(var m=1;m<=r.fim;m++){v=v*(1+r.j)+(r.mes>=0&&m>r.mes?-p.renda:p.aporte);s.push(Math.abs(v)<.005?0:v);}return s;
+}
+/* ===== Números em português ===== */
+function ler(t,dinheiro){t=t.replace(/[R$\s%]/g,"");if(t==="")return dinheiro?0:NaN;if(t.indexOf(",")>=0)t=t.replace(/\./g,"").replace(",",".");else if(dinheiro&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");return/^\d*\.?\d*$/.test(t)&&/\d/.test(t)?parseFloat(t):NaN;}
+var nf2=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),nfx=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+function rs(v){if(Math.abs(v)<.005)v=0;return(v<0?"-":"")+"R$ "+nf2.format(Math.abs(v));}
+function curto(v){var u=v>=1e9?[1e9," bi"]:v>=1e6?[1e6," mi"]:v>=1e3?[1e3," mil"]:[1,""];return"R$ "+nfx.format(v/u[0])+u[1];}
+function dur(m){var a=Math.floor(m/12),b=m%12,x=[];if(a)x.push(a+(a>1?" anos":" ano"));if(b)x.push(b+(b>1?" meses":" mês"));return x.join(" e ");}
+/* ===== Estado e campos ===== */
+var KS=["idade","alvo","pat","aporte","renda","ate","rent","ir","inf"],PADRAO={idade:35,alvo:55,pat:100000,aporte:3000,renda:10000,modo:"r",ate:90,rent:11,ir:15,inf:4.5,vista:"g"},S=Object.assign({},PADRAO),X=null,T=null,ruimK={},cruz={};
+function lim(k){return{
+  idade:{min:0,max:90,lo:18,sl:80,e:1,st:1,int:1,msg:"Informe de 0 a 90 anos inteiros."},
+  alvo:{min:1,max:99,lo:30,sl:90,e:1,st:1,int:1,msg:"Informe de 1 a 99 anos inteiros."},
+  pat:{min:0,max:1e9,lo:0,sl:5e6,e:3,st:1000,msg:"Informe um valor de R$ 0 a R$ 1 bilhão."},
+  aporte:{min:0,max:1e7,lo:0,sl:5e4,e:2,st:100,msg:"Informe um valor de R$ 0 a R$ 10 milhões."},
+  renda:{min:0,max:1e7,lo:0,sl:1e5,e:2,st:500,msg:"Informe um valor de R$ 0 a R$ 10 milhões."},
+  ate:{min:1,max:120,lo:60,sl:110,e:1,st:1,int:1,msg:"Informe de 1 a 120 anos inteiros."},
+  rent:{min:0,max:100,lo:0,sl:20,e:1,st:.1,msg:"Informe uma taxa de 0% a 100% ao ano."},
+  ir:{min:0,max:27.5,lo:0,sl:27.5,e:1,st:.5,msg:"Informe uma alíquota de 0% a 27,5%."},
+  inf:{min:0,max:50,lo:0,sl:15,e:1,st:.1,msg:"Informe uma inflação de 0% a 50% ao ano."}}[k];}
+function din(k){return k==="pat"||k==="aporte"||k==="renda";}
+function campo(k){return ROOT.querySelector('[data-k="'+k+'"]');}
+function escrever(k){$(k).value=din(k)?nf2.format(S[k]):nfx.format(S[k]);ruimK[k]=false;}
+function desliza(k){var l=lim(k),r=campo(k).querySelector("[type=range]"),x=Math.pow(Math.min(1,Math.max(0,(S[k]-l.lo)/(l.sl-l.lo))),1/l.e);r.value=Math.round(x*1000);r.style.setProperty("--p",x*100+"%");r.setAttribute("aria-valuetext",$(k).value);}
+KS.forEach(function(k){
+  var r=campo(k).querySelector("[type=range]");$(k).setAttribute("aria-describedby","lf-m-"+k);
+  $(k).addEventListener("input",function(){var v=ler(this.value,din(k)),l=lim(k);ruimK[k]=!(v>=l.min&&v<=l.max&&(!l.int||v%1===0));if(!ruimK[k])S[k]=v;pintar();});
+  $(k).addEventListener("focus",function(){this.select();});
+  $(k).addEventListener("blur",function(){if(!ruimK[k])escrever(k);});
+  r.addEventListener("input",function(){var l=lim(k),v=l.lo+Math.pow(this.value/1000,l.e)*(l.sl-l.lo);S[k]=+(Math.round(v/l.st)*l.st).toFixed(2);escrever(k);pintar(k);this.style.setProperty("--p",this.value/10+"%");});
+  r.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();var l=lim(k);S[k]=+Math.min(l.sl,Math.max(l.lo,S[k]+d*l.st)).toFixed(2);escrever(k);pintar();});
+});
+ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.addEventListener("click",function(e){var b=e.target.closest("button"),s=g.dataset.seg;if(!b||S[s]===b.dataset.v)return;S[s]=b.dataset.v;pintar();});});
+$("form").addEventListener("submit",function(e){e.preventDefault();});
+$("reset").addEventListener("click",function(){S=Object.assign({},PADRAO,{vista:S.vista});KS.forEach(escrever);pintar();});
+/* ===== Tela ===== */
+function pintar(pula){
+  ROOT.querySelectorAll("[data-seg]").forEach(function(g){g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",S[g.dataset.seg]===b.dataset.v);});});
+  var c=S.modo==="c";campo("ate").hidden=!c;if(!c&&ruimK.ate)escrever("ate");
+  $("hmodo").textContent=c?"Você gasta os rendimentos e o próprio patrimônio até a idade abaixo.":"Você gasta só os rendimentos e preserva o patrimônio.";
+  $("vG").hidden=S.vista!=="g";$("vC").hidden=S.vista!=="c";$("vT").hidden=S.vista!=="t";$("evoT").textContent={g:"Patrimônio ao longo da vida",c:"E se mudar?",t:"Ano a ano"}[S.vista];
+  cruz={};if(S.alvo<=S.idade)cruz.alvo="A idade desejada precisa ser maior que a de hoje.";if(c&&S.ate<=Math.max(S.idade,S.alvo))cruz.ate="Precisa ser maior que a idade desejada.";
+  var ruim=false;KS.forEach(function(k){var e=ruimK[k]?lim(k).msg:cruz[k]||"";campo(k).classList.toggle("bad",!!e);$(k).setAttribute("aria-invalid",!!e);$("m-"+k).hidden=!e;$("m-"+k).textContent=e;ruim=ruim||!!e;if(k!==pula&&!ruimK[k])desliza(k);});
+  ["res","evo"].forEach(function(i){$(i).classList.toggle("stale",ruim);});if(ruim){$("dockL").textContent="";$("dock").textContent="Revise os campos";return;}
+  X=simular(S);T=trajetoria(S,X);
+  var N=X.necessario,ok=X.mes>=0,id=S.idade*12+X.mes,inf=N===Infinity;
+  $("cap").textContent=ok&&X.mes>0?"Liberdade financeira aos":"Liberdade financeira";
+  $("hero").textContent=$("dock").textContent=!ok?"Fora do alcance":X.mes===0?"Você já chegou":dur(id);
+  $("dockL").textContent="Liberdade financeira";
+  $("sub").textContent=inf?"Com estas taxas, o rendimento não vence a inflação e o IR":!ok?"Com estas premissas, você não chega lá até os "+(S.idade+X.fim/12)+" anos":X.mes===0?"Seu patrimônio de hoje já sustenta a renda desejada":"Daqui a "+dur(X.mes)+(X.mes<=(S.alvo-S.idade)*12?", dentro da idade desejada":", depois da idade desejada");
+  var pt=N>0&&!inf?Math.min(1,S.pat/N):inf?0:1;$("res").classList.toggle("hasbar",!inf);
+  $("b1").style.flex=pt*100+" 1 0";$("b2").style.flex=(100-pt*100)+" 1 0";$("b2").style.display=pt===1?"none":"";
+  var q=Math.floor(pt*100);$("p1").textContent=q+"%";$("p2").textContent=(100-q)+"%";$("v1").textContent=rs(S.pat);$("v2").textContent=inf?"–":rs(Math.max(0,N-S.pat));
+  $("s1").textContent=inf?"Não existe":rs(N);$("s2").textContent=rs(Math.max(0,S.pat*X.j))+" por mês";
+  $("s3l").textContent="Aporte para chegar aos "+S.alvo;$("s3").textContent=X.aporteAlvo===Infinity?"Não existe":rs(X.aporteAlvo)+" por mês";$("s4").textContent=nf2.format(X.ano*100)+"% a.a.";
+  $("k3").textContent=inf?"":"Patrimônio necessário"+(ok&&X.mes>0?" nessa idade":ok?" hoje":" aos "+S.alvo+" anos")+": "+rs(N)+".";
+  if(S.vista==="g")grafico();else if(S.vista==="t")tabela();else cenarios();
+}
+function tabela(){
+  var h="<tr><td>"+S.idade+"</td><td>Hoje</td><td>–</td><td>–</td><td>–</td><td>"+rs(S.pat)+"</td></tr>";
+  for(var a=1;a*12<=X.fim;a++){var ap=0,re=0;for(var m=a*12-11;m<=a*12;m++){if(X.mes>=0&&m>X.mes)re+=S.renda;else ap+=S.aporte;}
+    h+="<tr><td>"+(S.idade+a)+"</td><td>"+(ap&&re?"Transição":re||(X.mes>=0&&a*12>X.mes)?"Liberdade":"Acumulação")+"</td><td>"+rs(ap)+"</td><td>"+rs(re)+"</td><td>"+rs(T[a*12]-T[a*12-12]-ap+re)+"</td><td>"+rs(T[a*12])+"</td></tr>";}
+  $("tb").innerHTML=h;
+}
+function cenarios(){
+  var A=[.5,.8,1,1.2,1.5,2],D=[-2,-1,0,1,2].filter(function(d){return S.rent+d>=0;});
+  $("th").innerHTML='<tr><th scope="col">Aporte mensal</th>'+D.map(function(d){return'<th scope="col">'+nfx.format(S.rent+d)+"% a.a.</th>";}).join("")+"</tr>";
+  $("tc").innerHTML=(S.aporte>0?A:[1]).map(function(k){return"<tr><td>"+rs(S.aporte*k)+"</td>"+D.map(function(d){var r=simular(Object.assign({},S,{aporte:S.aporte*k,rent:S.rent+d}));return"<td"+(k===1&&d===0?' class="at"':"")+">"+(r.mes<0?"Não chega":r.mes===0?"Já chegou":dur(S.idade*12+r.mes))+"</td>";}).join("")+"</tr>";}).join("");
+}
+var G,sel=null;
+function passoBom(v){var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function grafico(){
+  var P=$("plot"),W=P.clientWidth,H=P.clientHeight;if(!W||!T)return;
+  var ok=X.mes>=0,n=S.modo==="c"?X.fim:Math.min(X.fim,Math.max((S.alvo-S.idade)*12,ok?X.mes:X.fim)+120),max=1;
+  for(var m=0;m<=n;m++)max=Math.max(max,T[m]);
+  if(X.necessario<Infinity)max=Math.max(max,Math.min(necessario(S,X.j,0),ok?max*1.5:max*3));
+  var st=passoBom(max/4),top=Math.ceil(max/st-1e-9)*st,Lf=76,Rr=14,Tp=28,B=34,Xx=function(a){return Lf+(W-Lf-Rr)*a/n;},Y=function(v){return Tp+(H-Tp-B)*(1-Math.min(v,top)/top);};
+  var h='<defs><linearGradient id="lf-g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35a3ba" stop-opacity=".32"/><stop offset="1" stop-color="#35a3ba" stop-opacity=".02"/></linearGradient></defs>';
+  for(var v=0;v<=top+st/2;v+=st)h+='<line x1="'+Lf+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2b2b2b"/><text x="'+(Lf-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+curto(v)+"</text>";
+  var an=n/12,k=Math.max(1,Math.ceil(passoBom(an/Math.max(2,Math.floor((W-Lf)/80)))));for(var t=0;t<=an;t+=k)h+='<text x="'+Xx(t*12)+'" y="'+(H-14)+'" text-anchor="'+(t===0?"start":Xx(t*12)>W-34?"end":"middle")+'">'+(S.idade+t)+" anos</text>";
+  function linha(F,ate){var d="";for(var m=0;m<=ate;m++)d+=(m?"L":"M")+Xx(m).toFixed(1)+" "+Y(F(m)).toFixed(1);return d;}
+  var a=linha(function(m){return T[m];},n);
+  h+='<path d="'+a+"L"+Xx(n)+" "+Y(0)+"L"+Xx(0)+" "+Y(0)+'Z" fill="url(#lf-g1)"/>';
+  if(X.necessario<Infinity)h+='<path d="'+linha(function(m){return necessario(S,X.j,m);},n)+'" fill="none" stroke="#d0d0d0" stroke-width="2" stroke-dasharray="6 5"/>';
+  h+='<path d="'+a+'" fill="none" stroke="#35a3ba" stroke-width="2"/>';
+  if(ok&&X.mes>0){var xm=Xx(X.mes),ym=Y(T[X.mes]);h+='<line x1="'+xm+'" x2="'+xm+'" y1="'+ym+'" y2="'+Y(0)+'" stroke="#a6a6a6" stroke-dasharray="3 4"/><circle cx="'+xm+'" cy="'+ym+'" r="5" fill="#35a3ba" stroke="#161616" stroke-width="2"/>';
+    if(W>=600){var dir=xm+150<W-Rr;h+='<text class="k" x="'+(dir?xm+8:xm-8)+'" y="'+(Y(0)-10)+'" text-anchor="'+(dir?"start":"end")+'">Liberdade: '+dur(S.idade*12+X.mes)+"</text>";}}
+  $("svg").setAttribute("viewBox","0 0 "+W+" "+H);$("svg").innerHTML=h+'<g id="lf-cur"></g>';G={X:Xx,Y:Y,L:Lf,R:Rr,W:W,T:Tp,b:H-B,n:n};mostrar(null);
+}
+function mostrar(a){ // a = anos a partir de hoje
+  sel=a;var tip=$("tip"),c=$("cur");if(a===null||!c){tip.hidden=true;if(c)c.innerHTML="";return;}
+  var m=a*12,x=G.X(m),nec=necessario(S,X.j,m);c.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="'+G.T+'" y2="'+G.b+'" stroke="#8a8a8a"/><circle cx="'+x+'" cy="'+G.Y(T[m])+'" r="5" fill="#35a3ba" stroke="#161616" stroke-width="2"/>';
+  tip.innerHTML="<b>Aos "+(S.idade+a)+" anos</b><div><span>Seu patrimônio</span><span>"+rs(T[m])+"</span></div>"+(nec<Infinity?"<div><span>Necessário</span><span>"+rs(nec)+"</span></div>":"")+"<div><span>Fase</span><span>"+(X.mes>=0&&m>=X.mes?"Liberdade":"Acumulação")+"</span></div>";
+  tip.hidden=false;var w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(G.W-w,x+14+w>G.W?x-14-w:x+14))+"px";
+}
+var P=$("plot");
+function lm(a){return Math.max(0,Math.min(Math.floor(G.n/12),a));}
+function apontar(e){if(!T||!G)return;var x=e.clientX-P.getBoundingClientRect().left;mostrar(lm(Math.round((x-G.L)/(G.W-G.L-G.R)*G.n/12)));}
+P.addEventListener("pointermove",apontar);P.addEventListener("pointerdown",apontar);P.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")mostrar(null);});P.addEventListener("blur",function(){mostrar(null);});
+P.addEventListener("keydown",function(e){if(!T||!G)return;var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==="Escape")return mostrar(null);if(!d)return;e.preventDefault();mostrar(lm((sel===null?(d>0?-1:G.n/12+1):sel)+d));});
+KS.forEach(escrever);pintar();
+new ResizeObserver(function(){if(S.vista==="g"&&T)grafico();}).observe(P);
+window.Liberdade={simular:simular,trajetoria:trajetoria};
+})();
+/* Abas */
+(function(){
+"use strict";
+var B=[].slice.call(document.querySelectorAll(".abas button"));
+function abrir(b,foco){B.forEach(function(x){var on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});var c=b.parentNode;c.parentNode.scrollLeft=b.offsetLeft-20;c.scrollLeft=b.offsetLeft-20;if(foco)b.focus();}
+function doLink(){abrir(B.filter(function(b){return"#"+b.dataset.link===location.hash;})[0]||B[0]);}
+B.forEach(function(b,i){
+  b.addEventListener("click",function(){abrir(b);try{history.replaceState(null,"","#"+b.dataset.link);}catch(e){}});
+  b.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();var n=B[(i+d+B.length)%B.length];n.click();n.focus();}});
+});
+window.addEventListener("hashchange",doLink);doLink();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
