@@ -141,9 +141,56 @@ tr.tot td{font-weight:700;color:var(--ink)}tr.tot td.best{color:var(--accent)}
 .bar .seg button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -1px var(--accent)}
 #jc-passoSeg{margin-right:20px}
 @media(max-width:900px){.abas div{padding:6px 16px 0}.abas button{padding:11px 0}.bar .seg button,.bar .seg button[aria-pressed=true]{padding:11px 0}}
+
+/* ===== Visual mais limpo (d1 campos sem caixa, d3 um resultado, d4 textos recolhidos, d5 menos caixas) ===== */
+.mais,.duv,.so4{display:none}
+.mais{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;text-align:left}
+.mais:hover{color:var(--ink)}.mais::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 0 3px 9px}
+.mais[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-1px}
+/* 1. Campos sem caixa */
+.d1 .x-form .in,.d1 .x-form select{background:none;border-color:transparent}
+.d1 .x-form .f[data-k] .in{padding:0}.d1 .x-form .in input{padding:0}.d1 .x-form .in:hover{background:var(--field)}
+.d1 .x-form .f[data-k] .in:focus-within{background:var(--field);border-color:var(--accent);padding:0 8px}
+.d1 .x-form .f[data-k].bad .in{border-color:var(--err);padding:0 8px}
+.d1 .x-form select{padding:0;margin-left:-4px;color:var(--ink2);cursor:pointer}.d1 .x-form select:hover{color:var(--ink)}
+.d1 .x-form label,.d1 .x-form .lab{font-weight:400;color:var(--ink2)}
+.d1 .x-form input[type=range]{height:20px;--accent:#5a5a5a;--line2:#2b2b2b}
+.d1 .x-form input[type=range]:hover,.d1 .x-form input[type=range]:focus-visible,.d1 .x-form input[type=range]:active{--accent:#35a3ba}
+.d1 input[type=range]::-webkit-slider-runnable-track{height:2px}.d1 input[type=range]::-moz-range-track{height:2px}
+.d1 input[type=range]::-webkit-slider-thumb{width:12px;height:12px;margin-top:-5px;border:0;background:var(--accent)}
+.d1 input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;background:var(--accent)}
+.d1 .x-form .seg:not(.full){border:0;padding:0;gap:12px;justify-content:flex-end}
+.d1 .x-form .f[data-k] .seg:not(.full) button{flex:none;background:none;border-radius:0;padding:2px 0;font-weight:400;color:var(--ink3)}
+.d1 .x-form .f[data-k] .seg:not(.full) button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -1px var(--accent)}
+.d1 .max{background:none;border:0;padding:4px 0;color:var(--accent);text-align:left}
+.d1 .x-form .f[data-k]{margin-bottom:10px}
+/* 3. Um resultado em destaque */
+.d3 .mais.a3{display:block;margin-top:14px}
+.d3 .x-res:not(.ab) .stats{display:none!important}
+.d3 .hero{font-size:clamp(36px,5vw,60px);font-weight:600}
+.d3 .comp .b{height:6px}
+@media(min-width:1101px){.d3.m4 .x-res{display:block}.d3 .x-res .comp{padding:0!important;border:0!important;margin-top:22px!important}
+ .d3 .x-res .stats{display:grid!important;grid-template-columns:repeat(4,1fr)!important;border:0!important;padding:14px 0 0!important;margin:0!important}
+ .d3 .x-res .stats div{display:block!important}.d3 .x-res.hasbar .stats div:nth-child(-n+2){display:none!important}}
+/* 4. Textos de apoio */
+.d4 .mais.a4{display:block}.d4 .main:not(.ab)>.note{display:none}.d4 .main.ab>.so4{display:block}
+.d4 .x-form .help.rec:not(.on){display:none}
+.d4 .duv{display:inline-block;width:18px;height:18px;margin-left:8px;padding:0;border:1px solid var(--line2);border-radius:50%;background:none;color:var(--ink3);font:inherit;font-size:11px;line-height:1;cursor:pointer;vertical-align:1px;position:relative}
+.d4 .duv::before{content:"";position:absolute;inset:-12px}.d4 .duv:hover,.d4 .duv[aria-expanded=true]{color:var(--ink);border-color:var(--ink3)}
+.d4 .x-form .solta{display:none}
+/* 5. Menos caixas */
+.d5{--card:#000}
+.d5 .card{border-radius:0;padding:0}
+.d5 .app{column-gap:0}
+.d5 .x-form{padding:0 36px 0 0}
+.d5 .main{border-left:1px solid var(--line);padding-left:36px;gap:36px}
+.d5 .x-form .head{border:0;padding:0;margin-bottom:22px}
+.d5 .plot line[stroke="#2b2b2b"]{stroke:#1d1d1d}
+.d5 th,.d5 td{border-color:#1d1d1d}
+@media(max-width:900px){.d5 .app{gap:28px;padding:16px 16px 90px}.d5 .x-form{padding:0 0 24px;border-bottom:1px solid var(--line)}.d5 .main{border:0;padding:0;gap:28px}}
 </style>
 </head>
-<body class="m1 m2 m3 m4">
+<body class="m1 m2 m3 m4 d1 d3 d4 d5">
 <nav class="abas" aria-label="Ferramentas"><div role="tablist"><button type="button" role="tab" id="aba-jc" aria-controls="jc" data-link="juros-compostos">Juros</button><button type="button" role="tab" id="aba-rf" aria-controls="rf" data-link="renda-fixa">Renda Fixa</button><button type="button" role="tab" id="aba-pg" aria-controls="pg" data-link="pgbl">PGBL</button><button type="button" role="tab" id="aba-lf" aria-controls="lf" data-link="liberdade">Liberdade</button></div></nav>
 <section id="jc" role="tabpanel" aria-labelledby="aba-jc">
 <div class="app">
@@ -884,6 +931,28 @@ B.forEach(function(b,i){
   b.addEventListener("keydown",function(e){var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();var n=B[(i+d+B.length)%B.length];n.click();n.focus();}});
 });
 window.addEventListener("hashchange",doLink);doLink();
+})();
+/* Visual mais limpo */
+(function(){
+"use strict";
+function q(s,r){return(r||document).querySelector(s);}
+function qa(s,r){return[].slice.call((r||document).querySelectorAll(s));}
+function novo(cls,txt,alvo){var b=document.createElement("button");b.type="button";b.className="mais "+cls;b.textContent=txt;b.setAttribute("aria-expanded","false");b.addEventListener("click",function(){var on=alvo.classList.toggle("ab");b.setAttribute("aria-expanded",on);});return b;}
+["jc","rf","pg","lf"].forEach(function(id){
+  var sec=document.getElementById(id),form=q("form",sec),main=q(".main",sec),res=q(".x-res",sec);
+  /* 3 */
+  res.append(novo("a3","Ver detalhes",res));res.insertBefore(res.lastChild,q(".stats",res));
+  /* 4 */
+  var notas=qa(":scope>.note",main);notas[0].before(novo("a4","Premissas e fontes",main));
+  qa(".help",form).forEach(function(h){
+    if(/^rf-h-/.test(h.id))return; // avisos de prazo e equivalência ficam sempre visíveis
+    var f=h.closest(".f");
+    if(!f){h.classList.add("solta");var c=document.createElement("p");c.className="note so4";c.innerHTML=h.innerHTML;main.append(c);return;}
+    h.classList.add("rec");var d=document.createElement("button");d.type="button";d.className="duv";d.textContent="?";d.setAttribute("aria-label","Explicação de "+q("label,.lab",f).textContent);d.setAttribute("aria-expanded","false");
+    d.addEventListener("click",function(){d.setAttribute("aria-expanded",h.classList.toggle("on"));});
+    var l=q("label,.lab",f),w=document.createElement("span");l.before(w);w.append(l,d);
+  });
+});
 })();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
