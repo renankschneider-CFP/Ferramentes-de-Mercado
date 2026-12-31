@@ -188,9 +188,45 @@ tr.tot td{font-weight:700;color:var(--ink)}tr.tot td.best{color:var(--accent)}
 .d5 .plot line[stroke="#2b2b2b"]{stroke:#1d1d1d}
 .d5 th,.d5 td{border-color:#1d1d1d}
 @media(max-width:900px){.d5 .app{gap:28px;padding:16px 16px 90px}.d5 .x-form{padding:0 0 24px;border-bottom:1px solid var(--line)}.d5 .main{border:0;padding:0;gap:28px}}
+
+/* ===== Visual essencial (e1 barra só ao usar, e2 menos rótulos, e3 IR em três linhas, e5 só o resultado) ===== */
+.mais.a5,#pg-soma,.mais.a6{display:none}
+/* 1. Barra só no campo em uso */
+.e1 .x-form .f[data-k]{position:relative;margin-bottom:0;padding:5px 0;border-bottom:1px solid var(--line)}
+.e1 .x-form .f[data-k] input[type=range]{position:absolute;left:0;right:0;bottom:-10px;height:20px;opacity:0;pointer-events:none;z-index:1;--accent:#35a3ba}
+.e1 .x-form .f[data-k]:hover input[type=range],.e1 .x-form .f[data-k]:focus-within input[type=range]{opacity:1;pointer-events:auto}
+.e1 .x-form .f[data-k]:has(.seg){grid-template-columns:auto minmax(0,1fr) 104px;gap:4px 10px}
+.e1 .x-form .f[data-k]:has(.seg) .in{grid-column:3}
+.e1 .x-form .f[data-k] .seg:not(.full){grid-row:1;grid-column:2;gap:10px}
+.e1 .x-form .f:not([data-k]){margin:16px 0 14px}
+.e1 .x-form .sec{border:0;margin:22px 0 4px;padding:0}
+.e1 .x-form .sels{margin-bottom:6px}
+@media(max-width:900px){.e1.d5 .x-form{border-bottom:0;padding-bottom:4px}}
+/* 2. Menos rótulos */
+.e2 .head .cap,.e2 .x-form .sec{display:none}
+.e2 .x-form .sec+.f{margin-top:22px}
+.e2 .bar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.e2 .bar{justify-content:flex-start}
+.e2 .head .link{text-decoration:none;color:var(--ink3)}.e2 .head .link:hover{color:var(--ink)}
+.e2 .duv{border-color:transparent!important;margin-left:2px}
+.e2 .plot line:not([stroke-dasharray]):not([id$="-cur"] line){stroke:transparent!important}
+.e2 .tw th{color:var(--ink3);font-weight:400}
+/* 3. PGBL: conta do IR em três linhas */
+.e3 #pg-soma{display:grid;padding-top:8px;gap:22px;max-width:640px}
+#pg-soma div{display:flex;justify-content:space-between;gap:16px;color:var(--ink2)}
+#pg-soma strong{white-space:nowrap;color:var(--ink);font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+#pg-soma i{display:block;height:4px;border-radius:2px;background:#5a5a5a;margin-top:8px}
+#pg-soma section:first-child i{background:var(--accent)}
+.e3 .mais.a6{display:block;margin-top:18px}
+.e3 #pg-vC:not(.ab) table{display:none}.e3 #pg-vC.ab table{margin-top:10px}
+/* 5. Só o resultado ao abrir */
+.e5 .mais.a5{display:block}
+.e5 .main:not(.tudo)>[id$="-evo"],.e5 .main:not(.tudo) .mais.a3,.e5 .main:not(.tudo) .stats{display:none!important}
+.e5 .hero{font-size:clamp(40px,6vw,76px)}
+#pg-longo{margin-top:6px}
 </style>
 </head>
-<body class="m1 m2 m3 m4 d1 d3 d4 d5">
+<body class="m1 m2 m3 m4 d1 d3 d4 d5 e1 e2 e3 e5">
 <nav class="abas" aria-label="Ferramentas"><div role="tablist"><button type="button" role="tab" id="aba-jc" aria-controls="jc" data-link="juros-compostos">Juros</button><button type="button" role="tab" id="aba-rf" aria-controls="rf" data-link="renda-fixa">Renda Fixa</button><button type="button" role="tab" id="aba-pg" aria-controls="pg" data-link="pgbl">PGBL</button><button type="button" role="tab" id="aba-lf" aria-controls="lf" data-link="liberdade">Liberdade</button></div></nav>
 <section id="jc" role="tabpanel" aria-labelledby="aba-jc">
 <div class="app">
@@ -953,6 +989,26 @@ function novo(cls,txt,alvo){var b=document.createElement("button");b.type="butto
     var l=q("label,.lab",f),w=document.createElement("span");l.before(w);w.append(l,d);
   });
 });
+})();
+/* Visual essencial */
+(function(){
+"use strict";
+function q(s,r){return(r||document).querySelector(s);}
+function qa(s,r){return[].slice.call((r||document).querySelectorAll(s));}
+function novo(cls,txt,alvo,on){var b=document.createElement("button");b.type="button";b.className="mais "+cls;b.textContent=txt;b.setAttribute("aria-expanded","false");b.addEventListener("click",function(){b.setAttribute("aria-expanded",alvo.classList.toggle(on));});return b;}
+/* 3 */
+var vc=q("#pg-vC"),so=document.createElement("div");so.id="pg-soma";vc.prepend(so,novo("a6","Ver a conta completa",vc,"ab"));
+function soma(){
+  var l=q("#pg-tc tr:last-child"),c=l?qa("td",l).slice(1).map(function(x){return x.textContent;}):[],n=c.map(function(t){return parseFloat(t.replace(/[^\d,]/g,"").replace(",","."))||0;}),m=Math.max.apply(null,n.concat(1));
+  so.innerHTML=["Com PGBL","Sem PGBL, modelo completo","Sem PGBL, modelo simplificado"].map(function(t,i){return'<section><div><span>'+t+"</span><strong>"+(c[i]||"–")+'</strong></div><i style="width:'+(n[i]||0)/m*100+'%"></i></section>';}).join("");
+}
+new MutationObserver(soma).observe(q("#pg-tc"),{childList:true,subtree:true,characterData:true});soma();
+/* Prazo, rentabilidade e regime mudam esta linha */
+var lo=document.createElement("p");lo.className="sub";lo.id="pg-longo";q("#pg-sub").after(lo);
+function longo(){var v=q("#pg-s3").textContent;lo.textContent=v?q("#pg-s3l").textContent+": "+v:"";lo.hidden=!v;}
+[q("#pg-s3"),q("#pg-s3l")].forEach(function(e){new MutationObserver(longo).observe(e,{childList:true,characterData:true,subtree:true});});longo();
+/* 5 */
+[["jc","Ver a evolução"],["rf","Ver a comparação"],["pg","Ver a conta do IR"],["lf","Ver o gráfico"]].forEach(function(x){var m=q("#"+x[0]+" .main");q("#"+x[0]+"-evo").before(novo("a5",x[1],m,"tudo"));});
 })();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
